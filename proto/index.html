@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proto séance MJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: drôle, complice, une soirée JDR entre potes
+   IDEA: la table de jeu vue d'en haut, l'écran du MJ face aux joueurs, le sablier qui coule
+   PICTURE: les trois potes avec leurs bulles, la scène et ses besoins, ta main de cartes
+   COLOUR+TYPE: nuit indigo, lumière de bougie ambrée, cartes papier clair ; Pixelify Sans + Nunito
+   LAYOUT: une colonne mobile, temps → table → scène → main → actions */
+:root{color-scheme:light dark;
+  --bg:light-dark(#efe9ff,#14122a);--table:#221e44;--ink:light-dark(#1b1834,#efeaff);
+  --soft:light-dark(#5b5585,#a49fd0);--card:#fbf6ea;--cardink:#2a2235;--candle:#ffb347;--good:#58d68d;--bad:#ff6b6b;--line:light-dark(#d6cff5,#38325f);--panel:light-dark(#fff,#1d1a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1,h2,.px{font-family:"Pixelify Sans",monospace;font-weight:700}
+h1{font-size:28px;line-height:1.05;margin:4px 0 2px}
+h2{font-size:20px;margin:0 0 8px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 14px}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;min-height:44px;padding:10px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--candle);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.btn{background:var(--candle);color:#2a1a00}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:var(--soft)}
+.hide{display:none!important}
+.timebar{display:flex;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-top:2px solid var(--line);margin-top:6px}
+.dock .panel{margin:0 0 8px}
+.set{margin:10px 0}.set summary{font-size:15px}
+.scene .dur{font:700 12px "Pixelify Sans";color:#b9b3e6}.scene .dur.over{color:var(--bad)}
+.time{font:700 18px "Pixelify Sans";white-space:nowrap}
+.hour{flex:1;display:grid;grid-auto-flow:column;gap:2px}
+.hour i{height:12px;border-radius:3px;background:var(--candle)}
+.hour i.off{background:var(--line)}
+.table{background:var(--table);color:#efeaff;border-radius:18px;padding:14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 4px #4a3a28}
+.potes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.pote{text-align:center;position:relative;padding-top:4px}
+.bubble{background:#fff;color:#1b1834;border-radius:10px;padding:6px 7px;font-size:13px;line-height:1.25;margin-bottom:8px;position:relative;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:3px;border:3px solid var(--candle)}
+.bubble::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--candle)}
+.bubble.live{animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(255,179,71,.0)}to{box-shadow:0 0 14px 3px rgba(255,179,71,.85)}}
+.bubble.empty{background:transparent;color:#6f6aa0;font-style:italic;border-color:transparent;animation:none}.bubble.empty::after{display:none}
+.bubble .pat{font:700 12px "Pixelify Sans";color:#c0392b}
+.ava{width:46px;height:46px;margin:0 auto 4px;border-radius:12px;display:grid;place-items:center;font:700 20px "Pixelify Sans";color:#1b1834;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.pote.out .ava{filter:grayscale(1);opacity:.5}
+.name{font-weight:800;font-size:14px}
+.hint{font-size:12px;color:#b9b3e6;line-height:1.25}
+.gauge{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:5px}
+.gauge i{height:9px;border-radius:2px;background:#3d3768}
+.gauge i.on{background:var(--candle)}.gauge i.hi{background:var(--good)}.gauge i.lo{background:var(--bad)}
+.val{font:700 13px "Pixelify Sans";margin-top:2px}
+.delta{position:absolute;bottom:118px;right:50%;margin-right:-44px;font:700 16px "Pixelify Sans";padding:2px 7px;border-radius:8px;animation:pop .5s;z-index:2}
+.delta.p{background:var(--good);color:#0b2a17}.delta.m{background:var(--bad);color:#2a0b0b}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.delta,.bubble.live{animation:none}}
+.scene{margin:14px 0 0;background:#0f0d22;border-radius:12px;padding:12px;border:2px dashed #4b4580}
+.scene .k{font-size:12px;color:#b9b3e6}
+.scene q{display:block;font:700 18px/1.25 "Pixelify Sans";color:var(--candle);margin:4px 0 10px;quotes:none}
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot{min-width:44px;height:40px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font-size:20px;border:2px dashed #6f6aa0;opacity:.75;white-space:nowrap}
+.slot.alt{font-size:15px}
+.slot.full{border:2px solid var(--good);background:#1f3b2d;opacity:1;font-size:20px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #4b4580;border-radius:10px;padding:4px 6px}
+.grp .ou{font:700 12px "Pixelify Sans";color:#b9b3e6}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.card{background:var(--card);color:var(--cardink);border-radius:10px;padding:9px 8px;min-height:96px;display:flex;flex-direction:column;gap:4px;border:3px solid transparent;box-shadow:0 4px 0 #c9bfa6;cursor:pointer}
+.card.sel{border-color:var(--candle);transform:translateY(-3px)}
+.card.new{box-shadow:0 4px 0 #c9bfa6,0 0 0 3px var(--good)}
+.card{position:relative}.card .ord{position:absolute;top:-8px;right:-6px;background:var(--candle);color:#2a1a00;font:700 14px "Pixelify Sans";width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.card b{font-size:13px;line-height:1.2}
+.card .tg{margin-top:auto;font-size:18px;letter-spacing:2px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.targets button{background:var(--candle);color:#2a1a00;font-size:14px}
+.targets .main{grid-column:1/-1}
+.res{font-size:14px}.res ul{margin:4px 0 0;padding-left:18px}
+.res .j{font:700 16px "Pixelify Sans";color:var(--candle)}
+.res .talk{font-weight:800;color:var(--ink);background:light-dark(#fff4e0,#2c2440);border-left:4px solid var(--candle);padding:6px 8px;border-radius:6px;margin:6px 0}
+details{margin-top:6px;font-size:14px}summary{cursor:pointer;font-weight:800;min-height:32px}
+.grid{display:grid;grid-template-columns:5.2em repeat(6,minmax(0,1fr));gap:3px;font-size:13px;text-align:center}
+.grid div{padding:5px 0;border-radius:6px;background:var(--panel)}
+.grid .h{background:transparent;font-weight:800}.grid .n{text-align:left;padding-left:6px;font-weight:800}
+.prep{display:grid;gap:6px;margin:10px 0}
+.pc{display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:48px}
+.pc.on{border-color:var(--candle);background:light-dark(#fff4e0,#2c2440)}
+.pc .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--soft);flex:none;display:grid;place-items:center;font-weight:800}
+.pc.on .box{background:var(--candle);border-color:var(--candle);color:#2a1a00}
+.pc .t{flex:1}.pc .t small{display:block;color:var(--soft);font-size:12px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:2px solid var(--line)}
+pre{white-space:pre-wrap;font-size:12px;background:var(--panel);border-radius:10px;padding:10px;overflow-x:auto}
+label.opt{display:flex;gap:8px;align-items:flex-start;font-size:14px;min-height:36px;padding:4px 0}
+label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
+.end{font:700 22px "Pixelify Sans"}
+</style>
+</head>
+<body>
+<main>
+  <h1>Séance de JDR · V2.2</h1>
+  <p class="sub">Cartes multi-tags, besoins alternatifs, pioche. Fais avancer l'histoire sans perdre ta table.</p>
+
+  <section id="prep">
+    <h2>1 · Prépare ta partie</h2>
+    <p class="small" id="prepTxt"></p>
+    <div class="row"><button class="ghost" id="rand">Au hasard</button><button class="ghost" id="clear">Tout décocher</button></div>
+    <details class="panel set"><summary>⚙️ Réglages du test <span class="small" id="setSum"></span></summary>
+    <label class="opt"><input type="checkbox" id="paidDraw"> <span><b>Variante : piocher coûte du temps.</b> Pas de pioche gratuite entre les scènes : un bouton « Piocher » te donne des cartes contre du temps.</span></label>
+    <label class="opt"><input type="checkbox" id="bubScene"> <span><b>Variante : une carte jouée sur la scène peut aussi répondre à une bulle.</b> Un tag qui ne sert pas la scène comble la bulle d'un pote (1 tag = 1 usage).</span></label>
+    <div class="row" style="padding:4px 0"><b style="font-size:14px">Sablier de la séance :</b><button class="ghost" id="tMinus" aria-label="Moins de temps">−</button><span class="px" id="tVal" style="min-width:3.5em;text-align:center"></span><button class="ghost" id="tPlus" aria-label="Plus de temps">+</button><span class="small" id="tDef"></span></div>
+    <label class="opt"><input type="checkbox" id="overrun"> <span><b>Variante : durée idéale par scène.</b> Chaque scène a une durée idéale (ses besoins + 1 ⏳). Au-delà, « la scène traîne » : −1 à tous par ⏳ en trop.</span></label>
+    <label class="opt"><input type="checkbox" id="freeGroups"> <span><b>Variante : besoins à choisir libres.</b> (🔎🔎 ou ⚔️⚔️) devient deux cases 🔎/⚔️ : tu peux remplir 🔎⚔️.</span></label>
+    <label class="opt"><input type="checkbox" id="bubWarn"> <span><b>Variante : bulles = avertissement.</b> Un pote ne prend la parole que quand son fun passe sous 5.</span></label>
+    <label class="opt"><input type="checkbox" id="cheat"> Mode triche : voir les goûts cachés</label>
+    </details>
+    <div class="prep" id="prepList"></div>
+    <div class="sticky row"><span class="px" id="count"></span><button class="btn" id="start" disabled>Lancer la séance</button></div>
+  </section>
+
+  <section id="game" class="hide">
+    <div class="timebar"><span class="time" id="time"></span><div class="hour" id="hour"></div></div>
+    <div class="table">
+      <div class="potes" id="potes"></div>
+      <div class="scene" id="scene"></div>
+    </div>
+    <div class="panel res hide" id="res"></div>
+    <div class="hand" id="hand"></div>
+    <div class="dock">
+      <div class="panel hide" id="action"></div>
+      <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><span class="small" id="cardsLeft"></span></div>
+    </div>
+    <h2 style="margin-top:16px">Journal du MJ</h2>
+    <p class="small">Ce que tu as découvert des goûts de tes potes (quand tu joues sur la scène).</p>
+    <div class="grid" id="journal"></div>
+  </section>
+
+  <section id="end" class="hide">
+    <div class="panel"><div class="end" id="endTitle"></div><ul id="endList"></ul></div>
+    <h2 style="margin-top:16px">Fiche de test</h2>
+    <p class="small">Copie-la et colle-la dans la conversation, avec tes réponses.</p>
+    <pre id="md"></pre>
+    <div class="row"><button class="btn" id="copy">Copier la fiche</button><button class="ghost" id="again">Rejouer</button></div>
+    <p class="small" id="copyMsg"></p>
+  </section>
+</main>
+<script>
+{
+/* ====== DONNÉES (= tes Data Tables) ====== */
+const TAGS = {D:'⚔️',S:'🗣️',I:'📜',A:'🔥',E:'🔎',M:'🪄'};
+const ORDER = ['D','S','I','A','E','M'];
+const V = {'++':2,'+':1,'0':0,'-':-1};
+
+/* Réglages. drawCostsTime = valeur par défaut de la case « Variante » à l'écran de prépa. */
+const CFG = {
+  deckSize: 15,      // cartes choisies à la prépa
+  startHand: 9,      // cartes en main au départ
+  drawPerScene: 2,   // pioche gratuite à chaque fin de scène (mode normal)
+  time: 12,          // sablier
+  bubbleEvery: 3,    // une bulle tous les N points de temps
+  patience: 2,       // une bulle ignorée N points de temps : −2
+  drawCostsTime: false, // BOOLÉEN de test : true = pioche payante, plus de pioche gratuite
+  paidDrawCount: 2,  // cartes piochées par le bouton « Piocher »
+  paidDrawCost: 1,   // temps dépensé par le bouton « Piocher »
+  /* Jugement d'une scène selon le nombre de besoins MANQUANTS : [0 manquant, 1, 2, 3 ou plus] */
+  judgeByMissing: [1, 0, -1, -2],
+  /* BOOLÉEN de test : un tag qui ne sert pas la scène peut répondre à la bulle d'un pote (1 tag = 1 usage) */
+  bubbleFromScene: true,
+  /* BOOLÉEN de test : durée idéale par scène = nb de besoins + idealExtra. Au-delà : overrunPenalty à tous par ⏳ */
+  sceneOverrun: false,
+  idealExtra: 1,
+  overrunPenalty: -1,
+  /* BOOLÉEN de test : les groupes (🔎🔎 ou ⚔️⚔️) deviennent des cases libres 🔎/⚔️ qu'on mélange comme on veut */
+  freeGroups: true,
+  /* BOOLÉEN de test : un pote ne prend la parole que si son fun passe sous bubbleBelow (avertissement) */
+  bubbleWarning: true,
+  bubbleBelow: 5
+};
+const JUDGE_TXT = ['Scène réussie !', 'Il manque un petit truc', 'Scène bancale', 'Scène ratée : « on n\'a rien compris »'];
+
+const POTES = [
+  {id:'pierre',name:'Pierre',color:'#ff9f6b',hint:"A l'air d'aimer l'action",
+   g:{D:'++',S:'-',I:'0',A:'+',M:'0',E:'-'},
+   bulles:[["On s'ennuie là, il se passe un truc ?",'D'],['Bastooooon !','D'],["Rien de tel qu'une bière et un bon combat !",'D']]},
+  {id:'paul',name:'Paul',color:'#7fc8ff',hint:"Scientifique, champion d'échecs",
+   g:{E:'++',I:'+',S:'0',D:'-',A:'0',M:'-'},
+   bulles:[["Je pense qu'il faut qu'on fasse un point, là",'E'],['Attendez, laissez-moi relire mes notes','E'],['Ça vaut le coup de fouiller la pièce, non ?','E']]},
+  {id:'jacques',name:'Jacques',color:'#c7a6ff',hint:"Aucune idée de ce qu'il fait là",
+   g:{S:'++',M:'+',D:'0',E:'-',A:'0',I:'-'},
+   bulles:[["J'adore les PNJ de ce scénar'",'S'],["Faut qu'on aille en ville parler aux gens",'S'],['Les dialogues manquent de profondeur, je trouve','S']]}
+];
+
+const CARDS = [
+  ['PNJ au coin du feu','SIA','Écrire des PNJ'],['Gobelin nul','D','Préparer les combats'],
+  ['Artefact sombre','ME','Créer des objets magiques'],['Aubergiste sympathique','I','Travailler le scénario'],
+  ['Bruits de tempête','A','Préparer la musique'],['Tambours de bataille','D','Préparer la musique'],
+  ['Repos au coin du feu','S','Préparer les quêtes secondaires'],['Salle secrète','EI','Travailler le scénario'],
+  ['Enfants orphelins','S','Écrire des PNJ'],['Voyage en charrette','S','Préparer les quêtes secondaires'],
+  ['Embuscade en charrette','D','Préparer les quêtes secondaires'],['Mage fou','DM','Écrire des PNJ'],
+  ['Garde douteux','I','Écrire des PNJ'],['Necronomicon','MA','Créer des objets magiques'],
+  ['Barde dragueur','SE','Préparer la musique'],['Torrent déchaîné','A','Préparer les combats'],
+  ['Vieux grimoire','I','Créer des objets magiques'],['Cristal de mana','M','Créer des objets magiques'],
+  ['Tache de sang','E','Travailler le scénario'],['Vieux fou du village','E','Écrire des PNJ'],
+  ['Araignée géante','D','Préparer les combats'],['Brume','AM','Travailler le scénario']
+].map(([n,t,f]) => ({n, t: t.split(''), f}));
+
+/* Besoins d'une scène, élément par élément :
+   'S'      = un besoin 🗣️
+   'A/D'    = un besoin qu'on remplit avec 🔥 OU ⚔️
+   ['AA','II'] = un groupe : 🔥🔥 OU 📜📜. La 1re carte qui touche une option verrouille le groupe. */
+const SCENES = [
+  {step:'Introduction', v:[
+    {q:'Vous commencez votre aventure à la taverne', need:['S','S','A/I']},
+    {q:"Vous vous retrouvez enchaînés au fond d'une cellule", need:['A','A','E/D']}]},
+  {step:'Élément déclencheur', v:[
+    {q:'Vous tombez dans une embuscade', need:['I',['DD','SS']]},
+    {q:'Une brume étrange se répand dans la ville', need:['A',['EE','MM']]}]},
+  {step:'Péripétie', v:[
+    {q:'Des cultistes se cachent parmi les habitants', need:['M','E','E','I']},
+    {q:'Vous traversez une forêt sombre et enchantée', need:['M','D','D','I']}]},
+  {step:'Climax', v:[
+    {q:"Votre aventure vous mène à la porte d'un donjon", need:['A/D','A/D',['DD','ME']]},
+    {q:"Un gouffre s'ouvre sous vos pieds : vous voilà dans une salle bien mystérieuse", need:['A/D','A/D',['MM','DE']]}]}
+];
+
+/* ====== OUTILS ====== */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '+') + Math.abs(v);
+const tagsTxt = t => t.map(k => TAGS[k]).join('');
+let picked = new Set(), S;
+
+/* ====== PRÉPA ====== */
+$('paidDraw').checked = CFG.drawCostsTime;
+$('bubScene').checked = CFG.bubbleFromScene;
+$('overrun').checked = CFG.sceneOverrun;
+$('freeGroups').checked = CFG.freeGroups;
+$('bubWarn').checked = CFG.bubbleWarning;
+const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}`; };
+['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn'].forEach(id => $(id).addEventListener('change', setSum));
+let timeSet = CFG.time;
+const setTime = v => { timeSet = Math.max(4, Math.min(30, v)); $('tVal').textContent = `${timeSet} ⏳`; $('tDef').textContent = timeSet === CFG.time ? '(défaut)' : `(défaut : ${CFG.time})`; if ($('setSum')) setSum(); };
+$('tMinus').onclick = () => setTime(timeSet - 1); $('tPlus').onclick = () => setTime(timeSet + 1); setTime(CFG.time);
+function renderPrep() {
+  $('prepTxt').innerHTML = `Choisis <b>${CFG.deckSize} cartes parmi ${CARDS.length}</b>. Elles forment ton deck : tu en pioches <b>${CFG.startHand}</b> au départ, le reste arrive pendant la séance. Tu ne sais pas encore quelles scènes vont tomber.`;
+  $('prepList').innerHTML = CARDS.map((c, i) => `<div class="pc ${picked.has(i) ? 'on' : ''}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${picked.has(i)}">
+    <span class="box">${picked.has(i) ? '✓' : ''}</span><span class="t"><b>${c.n}</b><small>${c.f}</small></span><span>${c.t.map(k => TAGS[k]).join(' ')}</span></div>`).join('');
+  $('count').textContent = `${picked.size} / ${CFG.deckSize}`;
+  $('start').disabled = picked.size !== CFG.deckSize;
+}
+const togglePick = i => { if (picked.has(i)) picked.delete(i); else if (picked.size < CFG.deckSize) picked.add(i); renderPrep(); };
+$('prepList').addEventListener('click', e => { const el = e.target.closest('.pc'); if (el) togglePick(+el.dataset.i); });
+$('prepList').addEventListener('keydown', e => { const el = e.target.closest('.pc'); if (el && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); togglePick(+el.dataset.i); } });
+$('rand').onclick = () => { picked = new Set(shuffle(CARDS.map((_, i) => i)).slice(0, CFG.deckSize)); renderPrep(); };
+$('clear').onclick = () => { picked = new Set(); renderPrep(); };
+
+/* ====== SÉANCE ====== */
+$('start').onclick = () => {
+  S = {deck: shuffle([...picked]), hand: [], fresh: [], time: timeSet, maxTime: timeSet, spent: 0, sceneIdx: 0, scene: null,
+       fun: {pierre: 5, paul: 5, jacques: 5}, out: {}, bub: {}, prevTags: [],
+       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, lastBub: {}, done: false};
+  drawCards(CFG.startHand); S.fresh = [];
+  startScene();
+  $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
+  render(); window.scrollTo(0, 0);
+};
+
+function drawCards(n) {
+  const got = S.deck.splice(0, n);
+  S.hand.push(...got); S.fresh = got;
+  return got.length;
+}
+
+/* Transforme la liste des besoins en cases (slots) + groupes. */
+function startScene() {
+  const st = SCENES[S.sceneIdx], v = Math.random() < .5 ? 0 : 1, slots = [], groups = [], els = [];
+  for (const el of st.v[v].need) {
+    if (Array.isArray(el) && S.freeGroups) {
+      const allow = [...new Set(el.join('').split(''))], n = Math.min(...el.map(o => o.length));
+      for (let i = 0; i < n; i++) { slots.push({allow, g: null, by: null}); els.push({s: slots.length - 1}); }
+    } else if (Array.isArray(el)) {
+      const gi = groups.length;
+      groups.push({chosen: null, opts: el.map((opt, oi) => opt.split('').map(k => { slots.push({allow: [k], g: gi, o: oi, by: null}); return slots.length - 1; }))});
+      els.push({g: gi});
+    } else { slots.push({allow: el.split('/'), g: null, by: null}); els.push({s: slots.length - 1}); }
+  }
+  S.scene = {spent: 0, step: st.step, letter: v ? 'B' : 'A', q: st.v[v].q, slots, groups, els};
+}
+
+const active = s => s.g === null || S.scene.groups[s.g].chosen === null || S.scene.groups[s.g].chosen === s.o;
+function needCount() {
+  const sc = S.scene;
+  return sc.slots.filter(s => s.g === null).length + sc.groups.reduce((n, g) => n + (g.chosen === null ? Math.min(...g.opts.map(o => o.length)) : g.opts[g.chosen].length), 0);
+}
+const filledCount = () => S.scene.slots.filter(s => s.by).length;
+
+/* Remplit UN besoin avec le tag t. Priorité : case fixe > case à alternatives > groupe déjà choisi > groupe libre. */
+function fill(t) {
+  const sc = S.scene, rank = s => s.g === null ? (s.allow.length === 1 ? 0 : 1) : sc.groups[s.g].chosen === null ? 3 : 2;
+  const c = sc.slots.filter(s => !s.by && active(s) && s.allow.includes(t)).sort((a, b) => rank(a) - rank(b))[0];
+  if (!c) return false;
+  c.by = t;
+  if (c.g !== null) sc.groups[c.g].chosen = c.o;
+  return true;
+}
+
+function addFun(id, v) {
+  if (S.out[id]) return 0;
+  const before = S.fun[id];
+  S.fun[id] = Math.max(0, Math.min(10, before + v));
+  if (S.fun[id] === 0) S.out[id] = true;
+  S.deltas[id] = (S.deltas[id] || 0) + (S.fun[id] - before);
+  return S.fun[id] - before;
+}
+
+/* Réaction d'un pote à UN tag : goût + trait, avec le calcul affiché. */
+function reaction(p, t, tags) {
+  const base = V[p.g[t]];
+  let trait = 0, why = '';
+  if (p.id === 'pierre' && t === 'D' && S.prevTags.includes('D')) { trait = -base; why = 'lassé : 2 combats d\'affilée'; }
+  if (p.id === 'paul' && t === 'E' && !S.prevTags.includes('I') && !tags.includes('I')) { trait = -1; why = 'une énigme sortie de nulle part'; }
+  if (p.id === 'jacques' && t === 'S' && S.prevTags.includes('S')) { trait = 1; why = 'il entre dans son rôle'; }
+  const v = base + trait;
+  const txt = trait ? `${sign(base)} goût ${sign(trait)} trait (${why}) = ${sign(v)}` : sign(v);
+  return {v, txt, show: base !== 0 || trait !== 0};
+}
+
+/* Joue UNE carte. Appelée en boucle par play() quand plusieurs cartes sont sélectionnées. */
+function playCard(ci, target, lines) {
+  const c = CARDS[ci], tags = c.t;
+  let what;
+  if (target === 'scene') {
+    const ok = tags.filter(t => fill(t));
+    if (ok.length) lines.push(`Besoin(s) rempli(s) : ${tagsTxt(ok)}`);
+    const miss = tags.slice(); ok.forEach(t => miss.splice(miss.indexOf(t), 1));
+    if (S.bubScene) for (const t of miss.slice()) {
+      const p = POTES.find(x => S.bub[x.id] && S.bub[x.id].t === t && !S.out[x.id]);
+      if (!p) continue;
+      addFun(p.id, 2); delete S.bub[p.id]; miss.splice(miss.indexOf(t), 1);
+      lines.push(`${p.name} se sent écouté grâce au ${TAGS[t]} : +2 (bulle)`);
+    }
+    if (miss.length) lines.push(`Hors sujet : ${tagsTxt(miss)} ne fait pas avancer cette scène`);
+    what = ok.length ? 'scène' : 'scène (hors sujet)';
+    for (const t of tags) {
+      for (const p of POTES) {
+        const r = reaction(p, t, tags);
+        addFun(p.id, r.v);
+        if (r.show) lines.push(`${p.name} ${TAGS[t]} : ${r.txt}`);
+        (S.known[p.id] ||= {})[t] = p.g[t];
+      }
+    }
+  } else {
+    const p = POTES.find(x => x.id === target), b = S.bub[p.id];
+    what = 'à ' + p.name;
+    if (b && tags.includes(b.t)) { addFun(p.id, 2); delete S.bub[p.id]; lines.push(`${p.name} se sent écouté : +2`); }
+    else lines.push(`${p.name} se sent mal compris : 0`);
+  }
+  S.prevTags = tags;
+  S.hand = S.hand.filter(x => x !== ci);
+  tick(lines);
+  logRow(`${c.n} ${tagsTxt(tags)} → ${what}`, lines);
+}
+
+/* Joue la sélection dans l'ordre où tu as touché les cartes. Chaque carte coûte 1 ⏳ et fait tourner le temps (bulles comprises). */
+function play(target) {
+  const list = S.sel.slice(), all = [];
+  S.deltas = {}; S.fresh = []; S.sel = [];
+  for (const ci of list) {
+    const lines = [];
+    playCard(ci, target, lines);
+    if (list.length > 1) all.push(`<b>${CARDS[ci].n} ${tagsTxt(CARDS[ci].t)}</b>`);
+    all.push(...lines);
+    if (S.time <= 0) break;
+  }
+  showRes(all, list.length > 1 ? `${list.length} cartes jouées d'affilée` : null);
+  if (S.time <= 0) return endSession('time');
+  render();
+}
+
+$('draw').onclick = () => {
+  if (S.done || !S.deck.length) return;
+  S.deltas = {}; const lines = [];
+  const n = drawCards(CFG.paidDrawCount);
+  lines.push(`Tu pioches ${n} carte(s) (−${CFG.paidDrawCost} ⏳)`);
+  for (let i = 0; i < CFG.paidDrawCost; i++) tick(lines);
+  logRow(`Pioche ${n} carte(s)`, lines);
+  showRes(lines);
+  if (S.time <= 0) return endSession('time');
+  render();
+};
+
+const ideal = () => S.scene.slots.filter(s => s.g === null).length + S.scene.groups.reduce((n, g) => n + Math.min(...g.opts.map(o => o.length)), 0) + CFG.idealExtra;
+function tick(lines) {
+  S.time--; S.spent++;
+  if (S.overrun) {
+    S.scene.spent++;
+    if (S.scene.spent > ideal()) { for (const p of POTES) addFun(p.id, CFG.overrunPenalty); lines.push(`La scène traîne : ${sign(CFG.overrunPenalty)} à tous`); }
+  }
+  for (const p of POTES) {
+    const b = S.bub[p.id]; if (!b) continue;
+    b.age++;
+    if (b.age >= CFG.patience) { addFun(p.id, -2); delete S.bub[p.id]; lines.push(`${p.name} : bulle ignorée, −2`); }
+  }
+  const speak = p => {
+    const [txt, t] = p.bulles[Math.floor(Math.random() * p.bulles.length)];
+    S.bub[p.id] = {txt, t, age: 0}; S.lastBub[p.id] = S.spent;
+    S.talkMsg = `💬 ${p.name} prend la parole : « ${txt} »`;
+    lines.push(`${p.name} prend la parole : « ${txt} »`);
+  };
+  if (S.bubWarn) {
+    /* Mode avertissement : tout pote sous le seuil, sans bulle, parle (au plus 1 bulle tous les bubbleEvery ⏳ par pote) */
+    for (const p of POTES) if (!S.bub[p.id] && !S.out[p.id] && S.fun[p.id] < CFG.bubbleBelow && S.spent - (S.lastBub[p.id] ?? -99) >= CFG.bubbleEvery) speak(p);
+  } else if (S.spent % CFG.bubbleEvery === 0) {
+    const free = POTES.filter(p => !S.bub[p.id] && !S.out[p.id]);
+    if (free.length) speak(free[Math.floor(Math.random() * free.length)]);
+  }
+}
+
+function judge(lines) {
+  const n = needCount(), f = filledCount();
+  const k = Math.min(Math.max(0, n - f), CFG.judgeByMissing.length - 1);
+  const v = CFG.judgeByMissing[k], txt = JUDGE_TXT[k];
+  if (v) for (const p of POTES) addFun(p.id, v);
+  lines.push(`${S.scene.step} : ${f}/${n} besoins. ${txt}${v ? ' (' + sign(v) + ' à tous)' : ''}`);
+  S.log.push({k: 'scene', txt: `**${S.scene.step} ${S.scene.letter}** jugée : ${f}/${n} → ${txt}`, fun: {...S.fun}});
+  return txt;
+}
+
+$('next').onclick = () => {
+  S.deltas = {}; S.fresh = []; const lines = [];
+  const txt = judge(lines);
+  S.sceneIdx++;
+  if (S.sceneIdx >= SCENES.length) { showRes(lines, txt); return endSession('done'); }
+  startScene(); S.sel = [];
+  if (!S.paid && CFG.drawPerScene) { const n = drawCards(CFG.drawPerScene); lines.push(n ? `Entre deux scènes, tu pioches ${n} carte(s)` : 'Deck vide : pas de pioche'); }
+  showRes(lines, txt);
+  render(); window.scrollTo({top: 0, behavior: 'smooth'});
+};
+
+function endSession(why) {
+  const lines = [];
+  if (why === 'time') {
+    S.deltas = {};
+    judge(lines);
+    const left = SCENES.length - S.sceneIdx - 1;
+    if (left > 0) { for (const p of POTES) addFun(p.id, -2 * left); lines.push(`${left} scène(s) non jouée(s) : « on finira la prochaine fois… » (${-2 * left} à tous)`); S.log.push({k: 'scene', txt: `Temps écoulé : ${left} scène(s) non jouée(s), ${-2 * left} à tous`, fun: {...S.fun}}); }
+    showRes(lines, 'Le sablier est vide !');
+  }
+  S.done = true; S.sel = []; render();
+  const conq = POTES.filter(p => S.fun[p.id] >= 8).length, lost = POTES.filter(p => S.out[p.id]).length;
+  $('endTitle').textContent = lost ? `Séance difficile : ${lost} pote(s) ont décroché` : conq === 3 ? 'Séance légendaire !' : `Fin de séance : ${conq} pote(s) conquis`;
+  $('endList').innerHTML = POTES.map(p => `<li>${p.name} : ${S.fun[p.id]}/10 ${S.out[p.id] ? '(a décroché)' : S.fun[p.id] >= 8 ? '(conquis)' : ''}</li>`).join('') + `<li>Temps restant : ${Math.max(0, S.time)}</li><li>Cartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck</li>`;
+  const rows = S.log.map(l => l.k === 'scene'
+    ? `| ${l.txt} | | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`
+    : `| ${l.txt} | ${l.notes} | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`).join('\n');
+  $('md').textContent = `## Fiche de test V2.2\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
+  $('end').classList.remove('hide');
+  setTimeout(() => $('end').scrollIntoView({behavior: 'smooth'}), 50);
+}
+
+function logRow(txt, lines) { S.log.push({k: 'play', txt, notes: lines.join(' ; '), fun: {...S.fun}}); }
+
+function showRes(lines, title) {
+  const d = S.deltas || {}, talk = S.talkMsg; S.talkMsg = null;
+  $('res').classList.remove('hide');
+  $('res').innerHTML = `${title ? `<div class="j">${title}</div>` : ''}${talk ? `<div class="talk">${talk}</div>` : ''}
+    <div class="row" style="margin:4px 0">${POTES.map(p => `<span class="small"><b>${p.name}</b> ${sign(d[p.id] || 0)}</span>`).join(' · ')}</div>
+    <details ${title ? 'open' : ''}><summary>Détail</summary><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></details>`;
+}
+
+/* ====== AFFICHAGE ====== */
+function slotHtml(i) {
+  const s = S.scene.slots[i];
+  if (s.by) return `<span class="slot full">${TAGS[s.by]}</span>`;
+  return `<span class="slot ${s.allow.length > 1 ? 'alt' : ''}">${s.allow.map(k => TAGS[k]).join('/')}</span>`;
+}
+function render() {
+  $('time').textContent = `⏳ ${Math.max(0, S.time)}`;
+  $('hour').innerHTML = Array.from({length: S.maxTime}, (_, i) => `<i class="${i < S.time ? '' : 'off'}"></i>`).join('');
+  const d = S.deltas || {};
+  $('potes').innerHTML = POTES.map(p => {
+    const v = S.fun[p.id], b = S.bub[p.id], cls = v >= 8 ? 'hi' : v <= 2 ? 'lo' : 'on', dv = d[p.id];
+    return `<div class="pote ${S.out[p.id] ? 'out' : ''}">
+      ${dv ? `<span class="delta ${dv > 0 ? 'p' : 'm'}">${sign(dv)}</span>` : ''}
+      <div class="bubble ${b ? 'live' : 'empty'}">${b ? `💬 « ${b.txt} »<span class="pat">patience : ${CFG.patience - b.age}</span>` : '…'}</div>
+      <div class="ava" style="background:${p.color}">${p.name[0]}</div>
+      <div class="name">${p.name}</div><div class="hint">${p.hint}</div>
+      ${S.cheat ? `<div class="hint">${ORDER.map(k => TAGS[k] + p.g[k]).join(' ')}</div>` : ''}
+      <div class="gauge">${Array.from({length: 10}, (_, i) => `<i class="${i < v ? cls : ''}"></i>`).join('')}</div>
+      <div class="val">${S.out[p.id] ? 'a décroché' : v + ' / 10'}</div></div>`;
+  }).join('');
+  const sc = S.scene;
+  $('scene').innerHTML = `<div class="k">Scène ${S.sceneIdx + 1} / ${SCENES.length} · ${sc.step} · ${filledCount()}/${needCount()}${S.overrun ? ` · <span class="dur ${sc.spent > ideal() ? 'over' : ''}">durée ${sc.spent}/${ideal()} ⏳${sc.spent > ideal() ? ' : ça traîne !' : sc.spent === ideal() ? ' ⚠️ temps idéal atteint' : ''}</span>` : ''}</div><q>« ${sc.q} »</q>
+    <div class="slots">${sc.els.map(el => {
+      if (el.s !== undefined) return slotHtml(el.s);
+      const g = sc.groups[el.g];
+      if (g.chosen !== null) return g.opts[g.chosen].map(slotHtml).join('');
+      return `<span class="grp">${g.opts.map(o => o.map(slotHtml).join('')).join('<span class="ou">ou</span>')}</span>`;
+    }).join('')}</div>`;
+  $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.sel.includes(ci) ? 'sel' : ''} ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}" tabindex="0">${S.sel.includes(ci) ? `<span class="ord">${S.sel.indexOf(ci) + 1}</span>` : ''}<b>${CARDS[ci].n}</b><span class="tg">${tagsTxt(CARDS[ci].t)}</span></div>`).join('')
+    || '<p class="small">Plus de cartes en main.</p>';
+  $('cardsLeft').textContent = S.done ? '' : `${S.hand.length} en main · ${S.deck.length} dans le deck`;
+  $('next').disabled = S.done;
+  $('next').textContent = S.sceneIdx === SCENES.length - 1 ? 'Terminer la séance' : 'Scène suivante';
+  $('draw').classList.toggle('hide', !S.paid || S.done);
+  $('draw').textContent = `Piocher ${CFG.paidDrawCount} (−${CFG.paidDrawCost} ⏳)`;
+  $('draw').disabled = !S.deck.length;
+  renderAction(); renderJournal();
+}
+
+function renderAction() {
+  const a = $('action');
+  if (!S.sel.length || S.done) { a.classList.add('hide'); return; }
+  a.classList.remove('hide');
+  if (S.sel.length > 1) {
+    const n = S.sel.length;
+    a.innerHTML = `<b>${n} cartes sélectionnées</b> · ${S.sel.map(ci => tagsTxt(CARDS[ci].t)).join(' → ')}
+      <div class="small">Jouées dans l'ordre des numéros. Chacune coûte 1 ⏳ : les bulles qui apparaissent pendant ne t'attendront pas.${n > S.time ? ` <b>Il ne te reste que ${S.time} ⏳ : seules les ${S.time} premières passeront.</b>` : ''}</div>
+      <div class="targets"><button class="main" data-target="scene">Jouer les ${n} sur la scène (−${n} ⏳)</button>
+      <button class="ghost main" data-target="cancel" style="background:transparent;color:var(--ink)">Tout désélectionner</button></div>`;
+    return;
+  }
+  const c = CARDS[S.sel[0]], withBub = POTES.filter(p => S.bub[p.id]);
+  a.innerHTML = `<b>${c.n}</b> <span style="font-size:18px">${tagsTxt(c.t)}</span>
+    <div class="small">Touche d'autres cartes pour les jouer d'affilée sur la scène.</div>
+    ${c.t.length > 1 ? `<div class="small">Tous ses tags comptent : ils remplissent les besoins et font réagir les potes.</div>` : ''}
+    <div class="targets">
+      <button class="main" data-target="scene">Sur la scène</button>
+      ${withBub.map(p => `<button data-target="${p.id}">💬 À ${p.name}</button>`).join('')}
+      <button class="ghost" data-target="cancel" style="background:transparent;color:var(--ink)">Annuler</button>
+    </div>`;
+}
+
+$('hand').addEventListener('click', e => {
+  const el = e.target.closest('.card'); if (!el) return;
+  const ci = +el.dataset.c;
+  S.sel = S.sel.includes(ci) ? S.sel.filter(x => x !== ci) : [...S.sel, ci];
+  render();
+});
+$('action').addEventListener('click', e => {
+  const g = e.target.closest('button[data-target]');
+  if (!g) return;
+  if (g.dataset.target === 'cancel') { S.sel = []; render(); return; }
+  play(g.dataset.target);
+});
+
+function renderJournal() {
+  $('journal').innerHTML = '<div class="h"></div>' + ORDER.map(k => `<div class="h">${TAGS[k]}</div>`).join('') +
+    POTES.map(p => `<div class="n">${p.name}</div>` + ORDER.map(k => `<div>${(S.known[p.id] || {})[k] ?? '?'}</div>`).join('')).join('');
+}
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('md').textContent); $('copyMsg').textContent = 'Fiche copiée !'; }
+  catch { $('copyMsg').textContent = 'Copie bloquée : sélectionne le texte de la fiche à la main.'; }
+};
+$('again').onclick = () => { $('end').classList.add('hide'); $('game').classList.add('hide'); $('prep').classList.remove('hide'); $('copyMsg').textContent = ''; renderPrep(); window.scrollTo(0, 0); };
+
+renderPrep();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+# RECAP — Jeu de MJ (titre provisoire)
+
+> Dernière mise à jour : 2026-12-06 (soir, fin de session)
+> Document de continuité. Il est dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
+
+---
+
+## 1. Le concept (validé)
+
+**Pitch :** un tycoon narratif en pixel art où tu es Maître du Jeu. Tu prépares des parties pour tes potes, tu improvises pendant les séances et tu deviens un MJ légendaire… jusqu'à ce que les Grands Anciens s'invitent dans tes rêves.
+
+- **Références :** Game Dev Tycoon (boucle et combinaisons), Knights of Pen & Paper (méta, humour, pixel art), Chroma Squad (gestion, méta, humour).
+- **Ton :** drôle, tendre, familial. Le volet Cthulhu parodie la panique morale des années 90 autour du JDR (« c'est des satanistes ! »).
+- **Twist :** en milieu de partie, les Grands Anciens donnent au MJ des objectifs secrets qui vont contre le fun de sa table (jauge de santé mentale, potes qui se doutent de quelque chose).
+- **Plateforme :** smartphone Android en portrait, sessions courtes, publication sur le Play Store à terme.
+- **Coupé de la V1 :** la commercialisation et la diffusion (risque de clone de GDT), le multijoueur, l'écriture de campagnes complètes.
+
+**Recherche de concurrence (nov. 2026) :** pas de « tycoon de MJ » commercial trouvé. Les jeux proches sont Knights of Pen & Paper (côté joueurs), Dungeon Master Simulator (itch, un puzzle de donjon) et les modes MJ de Sword Coast Legends et Divinity OS2. La niche a l'air libre, sans doute parce que **rendre l'improvisation fun en mécanique est difficile**.
+
+---
+
+## 2. Historique du prototype
+
+| Version | Principe | Verdict |
+|---|---|---|
+| **V1** | 6 événements à besoin unique, cartes à 2 ou 3 tags, on choisit le tag joué | ❌ « Je réponds à l'événement, pas à mes joueurs. » |
+| **V2** | Séance en 4 scènes A/B, besoins multiples, bulles des potes, sablier global | ✅ « Beaucoup plus MJ, beaucoup plus fun. » |
+| **V2.1** | Multi-tags, besoins alternatifs, pioche, sablier réglable, plusieurs cartes d'un coup, variante pioche payante | Testée avec la V2.2. |
+| **V2.2** | Bulles mono-tag, carte Brume, jugement par besoins manquants, bulle comblée via la scène | ✅ **« Beaucoup plus fun qu'avant. La boucle de base commence vraiment à être intéressante. »** (Enguy, 2026-12-06) |
+| **V2.3** | Trait de Jacques corrigé, durée idéale par scène, besoins libres, bulles = avertissement, interface mobile (dock en bas) | ⏳ Implémentée le 2026-12-06, **à tester**. |
+
+**Leçons apprises :**
+- Si un bonus collectif (scène) écrase les réactions individuelles, les joueurs deviennent des jauges passives.
+- Trop d'informations cachées en même temps, c'est du hasard, pas de l'intuition.
+- Les cartes littérales (« Gobelin nul », « Barde dragueur ») donnent le ton et le plaisir de détourner une carte.
+- Le **sablier global** crée la décision clé (bâcler une scène pour garder du temps). On le garde.
+- Deux variables changées dans le même test, c'est une conclusion impossible : un seul changement par test.
+
+---
+
+## 3. Règles actuelles (V2.3)
+
+**Préparation :** 15 cartes choisies parmi 22, qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, 12 par défaut, et les variantes, chacune étant un booléen dans `CFG`).
+
+**Séance :** 4 étapes (intro, déclencheur, péripétie, climax), chacune tirée au hasard entre une variante A et une variante B.
+
+**Chaque carte jouée = −1 ⏳.** Au choix :
+- **Sur la scène** (une carte ou plusieurs d'affilée, dans l'ordre choisi) : la carte joue **tous** ses tags. Chaque tag remplit un besoin s'il le peut. Pour chaque tag, les 3 potes réagissent (goûts + traits).
+- **Sur un pote qui a une bulle :** +2 si un des tags correspond, sinon 0.
+- **Scène suivante** (gratuit) : jugement, puis on pioche 2 cartes.
+
+**Besoins :** un bloc fixe (ex. 🔥🔥) plus des besoins à choisir.
+- `🔥/⚔️` : une case qu'on remplit avec l'un **ou** l'autre.
+- **Besoins libres** (`freeGroups`, activé par défaut, idée d'Enguy) : un groupe `(🔎🔎 ou ⚔️⚔️)` devient deux cases `🔎/⚔️`, qu'on peut mélanger (🔎⚔️ est valide). *Effet de bord accepté : `(⚔️⚔️ ou 🪄🔎)` devient deux cases ⚔️/🪄/🔎, donc 🪄🪄 passe aussi.* Désactivé, on revient au verrouillage du groupe à la 1ʳᵉ carte.
+
+**Jugement d'une scène (besoins manquants) :** 0 : +1 à tous · 1 : 0 · 2 : −1 · 3 ou plus : −2 (`CFG.judgeByMissing`). Si le temps tombe à 0, la scène en cours est jugée automatiquement, et chaque scène non jouée coûte −2.
+
+**Bulles :**
+- **Mode avertissement** (`bubbleWarning`, activé par défaut, idée d'Enguy) : un pote ne prend la parole que si son fun est **sous 5** (`bubbleBelow`). Au plus une bulle tous les 3 ⏳ par pote. Désactivé, on revient à une bulle tous les 3 ⏳ sur un pote au hasard.
+- Patience de 2 ⏳, −2 si on l'ignore. Une seule demande par pote : Pierre ⚔️, Paul 🔎, Jacques 🗣️.
+- **Bulle via la scène** (`bubbleFromScene`, activé par défaut) : un tag qui ne sert pas la scène comble la bulle d'un pote (+2). 1 tag = 1 usage, la scène passe en premier.
+
+**Variante pioche payante** (`drawCostsTime`, désactivée par défaut) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
+
+**Variante durée idéale par scène** (`sceneOverrun`, désactivée par défaut) : durée idéale = nombre de besoins + 1 ⏳. Chaque ⏳ au-delà, « la scène traîne » : −1 à tous. Le sablier reste global.
+
+**Potes, tous les traits lisent la carte précédente :**
+- **Pierre** (action) : ⚔️++ 🔥+. Se lasse : ⚔️ = 0 si la carte précédente avait ⚔️.
+- **Paul** (échecs, science) : 🔎++ 📜+. Veut du contexte : −1 sur 🔎 si ni la carte précédente ni la carte jouée n'ont 📜.
+- **Jacques** (débutant) : 🗣️++ 🪄+. Entre dans son rôle : +1 sur 🗣️ si la carte précédente avait 🗣️.
+
+**Prototype jouable :** l'artifact « Proto séance MJ » sur claude.ai. Les données sont en haut du code, comme des Data Tables (`CFG`, `POTES`, `CARDS`, `SCENES`).
+
+---
+
+## 4. Décisions
+
+### 2026-12-06 soir (V2.3)
+- **Validé par Enguy :** trait de Jacques en option (b) · tester la durée idéale par scène · garder le sablier global · besoins à choisir libres · bulles seulement sous 5 de fun (avertissement) · un peu d'UX/UI.
+- **UX faite (proposée par Claude) :** sablier collé en haut, actions dans un dock collé en bas, résultat du dernier coup au-dessus de la main, réglages regroupés et résumés.
+- **Choix de Claude (à valider au test) :** durée idéale = besoins + 1 · bulle d'avertissement immédiate sous le seuil, avec 3 ⏳ minimum entre deux bulles d'un même pote · pénalité d'une bulle ignorée gardée à −2.
+
+### 2026-12-06 après-midi (V2.2)
+- **Validé par Enguy :** bulles mono-tag · carte Brume · intro A à 3 besoins, péripétie B `🪄⚔️⚔️📜` · jugement par besoins manquants · bulle comblée via la scène.
+- **Interprété par Claude :** 3ᵉ bulle de Jacques = 🗣️ · « réussie à 2 besoins » = 2 manquants.
+
+### 2026-12-03 (V2.1)
+- **Validé par Enguy :** multi-tags · besoins alternatifs · pioche (9 sur 15, +2 par scène) · climax `🔥/⚔️` · pioche payante en booléen · sablier réglable · plusieurs cartes d'un coup.
+- **Proposé par Claude :** tous les tags font réagir · verrouillage des groupes à la 1ʳᵉ carte (remplacé par les besoins libres) · pioche payante 2 cartes pour 1 ⏳ · multi-cartes à 1 ⏳ par carte.
+
+---
+
+## 5. Observations des tests
+
+**Test V2.2 n°1** (pioche payante, sablier 12, deck chargé en 📜/🔎) : le sablier met enfin la pression (climax raté, 3 cartes jamais jouées). Jacques a décroché : Paul et Jacques ont des goûts **exactement opposés** (📜🔎), et les multi-tags ont doublé les dégâts.
+
+**Test V2.2 n°2** (pioche payante, bulle via la scène, sablier 16, deck équilibré) : sans-faute, 3 potes conquis (9/10/10). **Deux variables ont changé**, donc on ne conclut pas. Intuition de Claude : 16, c'est trop généreux, 12 trop serré, et 14 serait un bon candidat. Paul a plafonné à 10 dès la 1ʳᵉ scène.
+
+**Doutes ouverts (Claude) :**
+- **Bulles d'avertissement :** une bulle ignorée sur un pote déjà bas (−2) peut créer une spirale vers le décrochage. Si c'est trop punitif, passer la pénalité à −1 dans ce mode.
+- **Bulles d'avertissement :** avec des bulles plus rares, la « bulle via la scène » servira moins. Les potes au-dessus de 5 ne parlent jamais.
+- **Besoins libres :** les scènes deviennent plus faciles à remplir. À compenser peut-être par un sablier plus court.
+- La bulle via la scène peut tuer le dilemme « scène ou pote ». Piste : +1 au lieu de +2.
+- La voie ⚔️ au climax et la lassitude de Pierre.
+
+---
+
+## 6. Plus tard (backlog)
+
+**Boucle de séance**
+- **Combos écrits à la main** (idée d'Enguy) : ex. Gobelin nul + Tambours de bataille dans une embuscade = bonus. Le jeu à plusieurs cartes d'un coup en est l'interface naturelle. Ça demande beaucoup de contenu, donc après la stabilisation de la boucle.
+- Bonus quand un pote est conquis tôt (pour ne pas perdre le surplus au-delà de 10).
+- Des cartes qui coûtent 2 ⏳ (grosses scènes).
+- Différencier Brume et Necronomicon.
+
+**Méta (notes en vrac d'Enguy, rien n'est décidé)**
+- Hésitation entre procédural et full narratif. *Remarque de Claude : le proto est déjà hybride, avec des scénarios écrits et des variantes A/B tirées au hasard.*
+- Premiers niveaux : des scénarios complets (intro, déclencheur, péripétie, fin).
+- Puis des **campagnes** avec certains potes : un épisode 1 d'introduction, puis un épisode 2, etc.
+- Gagner des cartes entre les parties (type deckbuilder).
+- La préparation comme vraie phase (écrire des PNJ, faire une playlist… pour gagner des cartes).
+- Nouveaux potes, réputation, le twist des Grands Anciens, le titre du jeu.
+
+---
+
+## 7. Décisions techniques
+
+- **GitHub : on y passe après le dernier test** (validé par Enguy). Contenu prévu : `RECAP.md`, `PROTO.md`, et le proto dans `proto/index.html`. Le proto sur GitHub Pages permet de jouer depuis le téléphone avec l'historique des versions. **À vérifier :** les conditions de GitHub Pages pour un repo privé ou public, selon l'offre GitHub.
+- **Moteur :** à décider entre **web** (comme Duality Companion, puis empaquetage pour le Play Store) et **Godot** (éditeur Android, logique de nodes proche des Blueprints). Pour un jeu de cartes et de menus, le web reste très viable.
+- **Play Store :** compte développeur payant (paiement unique), et pour les nouveaux comptes personnels, une phase de test fermé avec un nombre minimum de testeurs avant la production. **Chiffres à vérifier le moment venu.**
+
+---
+
+## 8. Prochaine session
+
+1. Enguy fait le **dernier test V2.3**. Attention, beaucoup de variantes sont nouvelles : idéalement, tester d'abord les réglages par défaut (besoins libres + bulles d'avertissement + bulle via la scène), puis ajouter la durée idéale dans un 2ᵉ test. Il colle les fiches avec des réponses, même en vrac.
+2. On décide : on garde chaque variante ou pas ? Quel sablier par défaut ? Pioche gratuite ou payante ?
+3. **Passage sur GitHub :** Enguy crée un repo vide (ou connecte GitHub ici), Claude y pousse les docs et le proto, et on met en place GitHub Pages.
