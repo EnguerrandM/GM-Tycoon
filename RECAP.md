@@ -1,7 +1,7 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-06 (soir, fin de session)
-> Document de continuité. Il est dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
+> Dernière mise à jour : 2026-12-07 (passage sur GitHub)
+> Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
 
@@ -69,11 +69,15 @@
 - **Paul** (échecs, science) : 🔎++ 📜+. Veut du contexte : −1 sur 🔎 si ni la carte précédente ni la carte jouée n'ont 📜.
 - **Jacques** (débutant) : 🗣️++ 🪄+. Entre dans son rôle : +1 sur 🗣️ si la carte précédente avait 🗣️.
 
-**Prototype jouable :** l'artifact « Proto séance MJ » sur claude.ai. Les données sont en haut du code, comme des Data Tables (`CFG`, `POTES`, `CARDS`, `SCENES`).
+**Prototype jouable :** https://enguerrandm.github.io/GM-Tycoon/proto/ (GitHub Pages, fichier `proto/index.html`). L'artifact « Proto séance MJ » sur claude.ai existe toujours mais est en retard (il affiche encore V2.2). Les données sont en haut du code, comme des Data Tables (`CFG`, `POTES`, `CARDS`, `SCENES`).
 
 ---
 
 ## 4. Décisions
+
+### 2026-12-07 (GitHub)
+- **Validé par Enguy :** repo `EnguerrandM/GM-Tycoon` en **public** (gratuit, nécessaire pour GitHub Pages sans abonnement) · GitHub Pages activé depuis `main` / racine, testé sur téléphone : ça marche.
+- **Proposé par Claude (pas encore validé) :** le repo devient **la référence** du proto, l'artifact n'est plus qu'un aperçu. Sinon les deux copies divergent.
 
 ### 2026-12-06 soir (V2.3)
 - **Validé par Enguy :** trait de Jacques en option (b) · tester la durée idéale par scène · garder le sablier global · besoins à choisir libres · bulles seulement sous 5 de fun (avertissement) · un peu d'UX/UI.
@@ -125,7 +129,8 @@
 
 ## 7. Décisions techniques
 
-- **GitHub : on y passe après le dernier test** (validé par Enguy). Contenu prévu : `RECAP.md`, `PROTO.md`, et le proto dans `proto/index.html`. Le proto sur GitHub Pages permet de jouer depuis le téléphone avec l'historique des versions. **À vérifier :** les conditions de GitHub Pages pour un repo privé ou public, selon l'offre GitHub.
+- **GitHub : fait le 2026-12-07.** Repo public [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) : `README.md`, `RECAP.md`, `PROTO.md`, `proto/index.html`. Pages sert le proto à https://enguerrandm.github.io/GM-Tycoon/proto/ et se met à jour à chaque push sur `main`. **Vérifié (doc GitHub, déc. 2026) :** avec GitHub Free, Pages ne marche que sur un repo public ; en privé il faut GitHub Pro, et le site reste public de toute façon.
+- **Limites côté Claude :** Claude peut pousser des commits, mais pas changer les réglages du repo (visibilité, Pages) : c'est bloqué par le proxy, Enguy le fait à la main. Pour un nouveau repo, il faut l'ajouter dans l'app GitHub « Claude » (Settings → Applications → Configure).
 - **Moteur :** à décider entre **web** (comme Duality Companion, puis empaquetage pour le Play Store) et **Godot** (éditeur Android, logique de nodes proche des Blueprints). Pour un jeu de cartes et de menus, le web reste très viable.
 - **Play Store :** compte développeur payant (paiement unique), et pour les nouveaux comptes personnels, une phase de test fermé avec un nombre minimum de testeurs avant la production. **Chiffres à vérifier le moment venu.**
 
@@ -135,4 +140,4 @@
 
 1. Enguy fait le **dernier test V2.3**. Attention, beaucoup de variantes sont nouvelles : idéalement, tester d'abord les réglages par défaut (besoins libres + bulles d'avertissement + bulle via la scène), puis ajouter la durée idéale dans un 2ᵉ test. Il colle les fiches avec des réponses, même en vrac.
 2. On décide : on garde chaque variante ou pas ? Quel sablier par défaut ? Pioche gratuite ou payante ?
-3. **Passage sur GitHub :** Enguy crée un repo vide (ou connecte GitHub ici), Claude y pousse les docs et le proto, et on met en place GitHub Pages.
+3. Trancher : GitHub comme seule référence du proto (proposition de Claude) ? Les modifs du proto passent alors par des commits, testées via le lien Pages.
