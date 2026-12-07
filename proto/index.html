@@ -103,7 +103,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 </head>
 <body>
 <main>
-  <h1>Séance de JDR · V2.2</h1>
+  <h1>Séance de JDR · V2.3</h1>
   <p class="sub">Cartes multi-tags, besoins alternatifs, pioche. Fais avancer l'histoire sans perdre ta table.</p>
 
   <section id="prep">
@@ -458,7 +458,7 @@ function endSession(why) {
   const rows = S.log.map(l => l.k === 'scene'
     ? `| ${l.txt} | | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`
     : `| ${l.txt} | ${l.notes} | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`).join('\n');
-  $('md').textContent = `## Fiche de test V2.2\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
+  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
   $('end').classList.remove('hide');
   setTimeout(() => $('end').scrollIntoView({behavior: 'smooth'}), 50);
 }
