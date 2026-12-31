@@ -40,7 +40,7 @@
 
 ## 3. Règles actuelles (V2.3)
 
-**Préparation :** 15 cartes choisies parmi 22, qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, **15 par défaut**, et les variantes, chacune étant un booléen dans `CFG`).
+**Préparation :** 15 cartes choisies parmi 28 (22 avant la refonte du 2026-12-31), qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, **15 par défaut**, et les variantes, chacune étant un booléen dans `CFG`).
 
 **Séance :** 4 étapes (intro, déclencheur, péripétie, climax), chacune tirée au hasard entre une variante A et une variante B.
 
