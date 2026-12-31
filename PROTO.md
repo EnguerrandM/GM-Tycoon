@@ -101,7 +101,7 @@ Chaque pote n'a qu'**un seul** besoin de bulle : toutes ses répliques demandent
 - Araignée géante — ⚔️ ⚔️ — Préparer les combats
 - Brume — 🔥 🪄 — Travailler le scénario
 
-**Compte par tag :** ⚔️ 8 · 🗣️ 9 · 📜 8 · 🔎 7 · 🔥 10 · 🪄 8 (total 50 tags, contre 30 avant)
+**Compte par tag :** ⚔️ 8 · 🗣️ 9 · 📜 7 · 🔎 9 · 🔥 9 · 🪄 8 (total 50 tags, contre 30 avant)
 
 ---
 
