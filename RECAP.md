@@ -1,6 +1,6 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-31 (cartes mystère, refonte des cartes)
+> Dernière mise à jour : 2026-12-31 (cartes mystère, refonte des cartes, pioche gratuite + pioche de secours)
 > Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
@@ -127,8 +127,7 @@
 **Test sans bulles d'avertissement** (2026-12-31, pioche gratuite, sablier 15) : personne ne décroche (3/10/10), 2 scènes réussies et 2 à 3/4, 4 ⏳ restants. Les bulles tombent au hasard sur Jacques (×2) et Paul (×1), **Pierre ne parle jamais et finit à 3** (il est descendu à 1). Le deck contenait peu de ⚔️ (choisi à l'aveugle). Enguy préfère sans les bulles d'avertissement.
 
 **Doutes ouverts (Claude) :**
-- **Bulles d'avertissement :** spirale vers le décrochage **constatée 3 fois sur 3** (Paul ×2, Jacques ×1). Prochain test à faire : bulles d'avertissement décochées, rien d'autre. Sinon, pénalité à −1 dans ce mode.
-- **Bulles d'avertissement :** avec des bulles plus rares, la « bulle via la scène » servira moins. Les potes au-dessus de 5 ne parlent jamais.
+- ~~Bulles d'avertissement : spirale 3 fois sur 3~~ → réglé : désactivées par défaut (test du 2026-12-31).
 - **Besoins libres :** les scènes deviennent plus faciles à remplir. À compenser peut-être par un sablier plus court.
 - La bulle via la scène peut tuer le dilemme « scène ou pote ». Piste : +1 au lieu de +2.
 - La voie ⚔️ au climax et la lassitude de Pierre.
