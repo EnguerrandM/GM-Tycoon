@@ -1,6 +1,6 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-31 (cartes mystère, refonte des cartes, pioche gratuite + pioche de secours)
+> Dernière mise à jour : 2026-12-31 (V2.4 : cartes mystère, refonte des cartes, pioche gratuite + secours, sablier = besoins)
 > Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
@@ -27,7 +27,8 @@
 | **V2** | Séance en 4 scènes A/B, besoins multiples, bulles des potes, sablier global | ✅ « Beaucoup plus MJ, beaucoup plus fun. » |
 | **V2.1** | Multi-tags, besoins alternatifs, pioche, sablier réglable, plusieurs cartes d'un coup, variante pioche payante | Testée avec la V2.2. |
 | **V2.2** | Bulles mono-tag, carte Brume, jugement par besoins manquants, bulle comblée via la scène | ✅ **« Beaucoup plus fun qu'avant. La boucle de base commence vraiment à être intéressante. »** (Enguy, 2026-12-06) |
-| **V2.3** | Trait de Jacques corrigé, durée idéale par scène, besoins libres, bulles = avertissement, interface mobile (dock en bas) | ⏳ Implémentée le 2026-12-06, **à tester**. |
+| **V2.3** | Trait de Jacques corrigé, durée idéale par scène, besoins libres, bulles = avertissement, interface mobile (dock en bas) | Testée le 2026-12-31 : « Senti MJ ? Peu » avec les symboles visibles. |
+| **V2.4** | Cartes mystère, refonte des cartes (28, doubles tags), pioche gratuite + pioche de secours « fun », plus de bulles d'avertissement, la scène écoute aussi les potes, sablier = total des besoins | ✅ **« Beaucoup plus fun ! »** · « Ça me semble pas mal du tout comme ça honnêtement !!! » (Enguy, 2026-12-31). **Config de référence.** |
 
 **Leçons apprises :**
 - Si un bonus collectif (scène) écrase les réactions individuelles, les joueurs deviennent des jauges passives.
@@ -38,9 +39,9 @@
 
 ---
 
-## 3. Règles actuelles (V2.3)
+## 3. Règles actuelles (V2.4)
 
-**Préparation :** 15 cartes choisies parmi 28 (22 avant la refonte du 2026-12-31), qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, **15 par défaut**, et les variantes, chacune étant un booléen dans `CFG`).
+**Préparation :** 15 cartes choisies parmi 28 (22 avant la refonte du 2026-12-31), qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (**sablier = total des besoins des 4 scènes tirées** (`timeFromNeeds`, idée d'Enguy), soit 14 avec les scènes actuelles ; décoché, sablier manuel de 4 à 30, 15 par défaut ; et les variantes, chacune étant un booléen dans `CFG`).
 
 **Séance :** 4 étapes (intro, déclencheur, péripétie, climax), chacune tirée au hasard entre une variante A et une variante B.
 
@@ -76,6 +77,11 @@
 ---
 
 ## 4. Décisions
+
+### 2026-12-31 (fin de session, V2.4)
+- **Validé par Enguy :** la config actuelle devient la **référence V2.4** (« ça me semble pas mal du tout comme ça »).
+- **Idée d'Enguy, codée :** **sablier = nombre total de besoins de la partie**. « Un MJ prévoit sa partie en fonction de la durée, mais oublie parfois ses échecs, l'envie des joueurs ou le temps passé à relire ses notes. En revanche, il fait parfois d'une pierre deux coups » (les doubles tags). Les variantes sont maintenant tirées dès le lancement pour calculer le sablier.
+- **Remarque de Claude :** toutes les variantes de scène ont aujourd'hui le même nombre de besoins (3, 3, 4, 4), donc le sablier vaut **toujours 14**. La règle prendra son sens quand les scénarios auront des longueurs différentes. Elle fait aussi du scénario la seule source du rythme, ce qui est sain pour le futur contenu.
 
 ### 2026-12-31 (fin d'après-midi)
 - **Validé par Enguy après test :** bulles d'avertissement **désactivées** par défaut (« c'est mieux comme ça ») · pioche **gratuite** en fin de scène par défaut (« cool de piocher un peu quand tu finis une scène »).
@@ -168,7 +174,8 @@
 
 ## 8. Prochaine session
 
-1. **Tester la pioche de secours** version « fun » (par défaut), puis la version « temps » dans un autre test.
-2. ~~Bug de la bulle mangée par la scène~~ → codé (`bubbleAlsoOnFill`, activé par défaut), **à tester** : même réglages que le dernier test (sablier 13, secours « fun »), seul ce changement est nouveau.
-3. **Sablier :** 13 testé une fois (2 ⏳ restants), avec la pioche de secours en même temps. À confirmer.
-4. Les bulles tirées au hasard peuvent oublier un pote (Pierre jamais servi au dernier test). À surveiller.
+1. **Vérifier qu'on joue la bonne version** (cache du navigateur) : dans ⚙️, il faut voir « la scène écoute aussi les potes » et « Sablier = total des besoins ».
+2. **Tester la V2.4 telle quelle** : la correction des bulles et le sablier à 14 n'ont pas encore été joués.
+3. **La pioche de secours est prise au début de partie** (2 fois sur 2) : usage voulu (« préparer ») ou faille ? À sentir.
+4. Les bulles tirées au hasard peuvent oublier un pote (Pierre, puis Jacques, jamais servis sur une partie). À surveiller.
+5. Plus tard : des scénarios de longueurs différentes, pour que le sablier = besoins prenne tout son sens. Attention au garde-fou scope (backlog).
