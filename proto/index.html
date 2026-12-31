@@ -40,6 +40,9 @@ button:disabled{opacity:.35;cursor:default}
 .hour{flex:1;display:grid;grid-auto-flow:column;gap:2px}
 .hour i{height:12px;border-radius:3px;background:var(--candle)}
 .hour i.off{background:var(--line)}
+.hour i.sc{background:#ff7a2f;box-shadow:inset 0 0 0 2px #fff3}
+.time .scl{color:#ff7a2f}.time .scl.over{color:var(--bad)}
+.bubble .need{font-size:18px}
 .table{background:var(--table);color:#efeaff;border-radius:18px;padding:14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 4px #4a3a28}
 .potes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
 .pote{text-align:center;position:relative;padding-top:4px}
@@ -117,6 +120,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
     <label class="opt"><input type="checkbox" id="overrun"> <span><b>Variante : durée idéale par scène.</b> Chaque scène a une durée idéale (ses besoins + 1 ⏳). Au-delà, « la scène traîne » : −1 à tous par ⏳ en trop.</span></label>
     <label class="opt"><input type="checkbox" id="freeGroups"> <span><b>Variante : besoins à choisir libres.</b> (🔎🔎 ou ⚔️⚔️) devient deux cases 🔎/⚔️ : tu peux remplir 🔎⚔️.</span></label>
     <label class="opt"><input type="checkbox" id="bubWarn"> <span><b>Variante : bulles = avertissement.</b> Un pote ne prend la parole que quand son fun passe sous 5.</span></label>
+    <label class="opt"><input type="checkbox" id="hideTags"> <span><b>Variante : cartes mystère.</b> Les cartes n'affichent que leur nom. Quand un pote prend la parole, sa bulle montre ce qu'il veut.</span></label>
     <label class="opt"><input type="checkbox" id="cheat"> Mode triche : voir les goûts cachés</label>
     </details>
     <div class="prep" id="prepList"></div>
@@ -179,7 +183,9 @@ const CFG = {
   freeGroups: true,
   /* BOOLÉEN de test : un pote ne prend la parole que si son fun passe sous bubbleBelow (avertissement) */
   bubbleWarning: true,
-  bubbleBelow: 5
+  bubbleBelow: 5,
+  /* BOOLÉEN de test : cartes mystère, les tags des cartes sont cachés (prépa, main, sélection). La bulle d'un pote affiche son tag. */
+  hideCardTags: true
 };
 const JUDGE_TXT = ['Scène réussie !', 'Il manque un petit truc', 'Scène bancale', 'Scène ratée : « on n\'a rien compris »'];
 
@@ -241,15 +247,17 @@ $('bubScene').checked = CFG.bubbleFromScene;
 $('overrun').checked = CFG.sceneOverrun;
 $('freeGroups').checked = CFG.freeGroups;
 $('bubWarn').checked = CFG.bubbleWarning;
-const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}`; };
-['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn'].forEach(id => $(id).addEventListener('change', setSum));
+$('hideTags').checked = CFG.hideCardTags;
+const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}`; };
+['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn', 'hideTags'].forEach(id => $(id).addEventListener('change', setSum));
+$('hideTags').addEventListener('change', () => renderPrep());
 let timeSet = CFG.time;
 const setTime = v => { timeSet = Math.max(4, Math.min(30, v)); $('tVal').textContent = `${timeSet} ⏳`; $('tDef').textContent = timeSet === CFG.time ? '(défaut)' : `(défaut : ${CFG.time})`; if ($('setSum')) setSum(); };
 $('tMinus').onclick = () => setTime(timeSet - 1); $('tPlus').onclick = () => setTime(timeSet + 1); setTime(CFG.time);
 function renderPrep() {
   $('prepTxt').innerHTML = `Choisis <b>${CFG.deckSize} cartes parmi ${CARDS.length}</b>. Elles forment ton deck : tu en pioches <b>${CFG.startHand}</b> au départ, le reste arrive pendant la séance. Tu ne sais pas encore quelles scènes vont tomber.`;
   $('prepList').innerHTML = CARDS.map((c, i) => `<div class="pc ${picked.has(i) ? 'on' : ''}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${picked.has(i)}">
-    <span class="box">${picked.has(i) ? '✓' : ''}</span><span class="t"><b>${c.n}</b><small>${c.f}</small></span><span>${c.t.map(k => TAGS[k]).join(' ')}</span></div>`).join('');
+    <span class="box">${picked.has(i) ? '✓' : ''}</span><span class="t"><b>${c.n}</b><small>${c.f}</small></span>${$('hideTags').checked ? '' : `<span>${c.t.map(k => TAGS[k]).join(' ')}</span>`}</div>`).join('');
   $('count').textContent = `${picked.size} / ${CFG.deckSize}`;
   $('start').disabled = picked.size !== CFG.deckSize;
 }
@@ -263,7 +271,7 @@ $('clear').onclick = () => { picked = new Set(); renderPrep(); };
 $('start').onclick = () => {
   S = {deck: shuffle([...picked]), hand: [], fresh: [], time: timeSet, maxTime: timeSet, spent: 0, sceneIdx: 0, scene: null,
        fun: {pierre: 5, paul: 5, jacques: 5}, out: {}, bub: {}, prevTags: [],
-       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, lastBub: {}, done: false};
+       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, lastBub: {}, done: false};
   drawCards(CFG.startHand); S.fresh = [];
   startScene();
   $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
@@ -458,7 +466,7 @@ function endSession(why) {
   const rows = S.log.map(l => l.k === 'scene'
     ? `| ${l.txt} | | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`
     : `| ${l.txt} | ${l.notes} | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`).join('\n');
-  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
+  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nVariante cartes mystère : ${S.hide ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
   $('end').classList.remove('hide');
   setTimeout(() => $('end').scrollIntoView({behavior: 'smooth'}), 50);
 }
@@ -480,14 +488,16 @@ function slotHtml(i) {
   return `<span class="slot ${s.allow.length > 1 ? 'alt' : ''}">${s.allow.map(k => TAGS[k]).join('/')}</span>`;
 }
 function render() {
-  $('time').textContent = `⏳ ${Math.max(0, S.time)}`;
-  $('hour').innerHTML = Array.from({length: S.maxTime}, (_, i) => `<i class="${i < S.time ? '' : 'off'}"></i>`).join('');
+  /* Temps de scène : les dernières cases restantes (celles qui partent en premier) passent en orange */
+  const scLeft = S.overrun ? ideal() - S.scene.spent : null, scOn = S.overrun ? Math.max(0, Math.min(scLeft, S.time)) : 0;
+  $('time').innerHTML = `⏳ ${Math.max(0, S.time)}${S.overrun ? ` <span class="scl ${scLeft < 0 ? 'over' : ''}">· scène ${scLeft < 0 ? '+' + (-scLeft) : scLeft}</span>` : ''}`;
+  $('hour').innerHTML = Array.from({length: S.maxTime}, (_, i) => `<i class="${i >= S.time ? 'off' : i >= S.time - scOn ? 'sc' : ''}"></i>`).join('');
   const d = S.deltas || {};
   $('potes').innerHTML = POTES.map(p => {
     const v = S.fun[p.id], b = S.bub[p.id], cls = v >= 8 ? 'hi' : v <= 2 ? 'lo' : 'on', dv = d[p.id];
     return `<div class="pote ${S.out[p.id] ? 'out' : ''}">
       ${dv ? `<span class="delta ${dv > 0 ? 'p' : 'm'}">${sign(dv)}</span>` : ''}
-      <div class="bubble ${b ? 'live' : 'empty'}">${b ? `💬 « ${b.txt} »<span class="pat">patience : ${CFG.patience - b.age}</span>` : '…'}</div>
+      <div class="bubble ${b ? 'live' : 'empty'}">${b ? `💬 « ${b.txt} »${S.hide ? `<span class="need">${TAGS[b.t]}</span>` : ''}<span class="pat">patience : ${CFG.patience - b.age}</span>` : '…'}</div>
       <div class="ava" style="background:${p.color}">${p.name[0]}</div>
       <div class="name">${p.name}</div><div class="hint">${p.hint}</div>
       ${S.cheat ? `<div class="hint">${ORDER.map(k => TAGS[k] + p.g[k]).join(' ')}</div>` : ''}
@@ -502,7 +512,7 @@ function render() {
       if (g.chosen !== null) return g.opts[g.chosen].map(slotHtml).join('');
       return `<span class="grp">${g.opts.map(o => o.map(slotHtml).join('')).join('<span class="ou">ou</span>')}</span>`;
     }).join('')}</div>`;
-  $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.sel.includes(ci) ? 'sel' : ''} ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}" tabindex="0">${S.sel.includes(ci) ? `<span class="ord">${S.sel.indexOf(ci) + 1}</span>` : ''}<b>${CARDS[ci].n}</b><span class="tg">${tagsTxt(CARDS[ci].t)}</span></div>`).join('')
+  $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.sel.includes(ci) ? 'sel' : ''} ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}" tabindex="0">${S.sel.includes(ci) ? `<span class="ord">${S.sel.indexOf(ci) + 1}</span>` : ''}<b>${CARDS[ci].n}</b>${S.hide ? '' : `<span class="tg">${tagsTxt(CARDS[ci].t)}</span>`}</div>`).join('')
     || '<p class="small">Plus de cartes en main.</p>';
   $('cardsLeft').textContent = S.done ? '' : `${S.hand.length} en main · ${S.deck.length} dans le deck`;
   $('next').disabled = S.done;
@@ -519,16 +529,16 @@ function renderAction() {
   a.classList.remove('hide');
   if (S.sel.length > 1) {
     const n = S.sel.length;
-    a.innerHTML = `<b>${n} cartes sélectionnées</b> · ${S.sel.map(ci => tagsTxt(CARDS[ci].t)).join(' → ')}
+    a.innerHTML = `<b>${n} cartes sélectionnées</b> · ${S.sel.map(ci => S.hide ? CARDS[ci].n : tagsTxt(CARDS[ci].t)).join(' → ')}
       <div class="small">Jouées dans l'ordre des numéros. Chacune coûte 1 ⏳ : les bulles qui apparaissent pendant ne t'attendront pas.${n > S.time ? ` <b>Il ne te reste que ${S.time} ⏳ : seules les ${S.time} premières passeront.</b>` : ''}</div>
       <div class="targets"><button class="main" data-target="scene">Jouer les ${n} sur la scène (−${n} ⏳)</button>
       <button class="ghost main" data-target="cancel" style="background:transparent;color:var(--ink)">Tout désélectionner</button></div>`;
     return;
   }
   const c = CARDS[S.sel[0]], withBub = POTES.filter(p => S.bub[p.id]);
-  a.innerHTML = `<b>${c.n}</b> <span style="font-size:18px">${tagsTxt(c.t)}</span>
+  a.innerHTML = `<b>${c.n}</b> ${S.hide ? '' : `<span style="font-size:18px">${tagsTxt(c.t)}</span>`}
     <div class="small">Touche d'autres cartes pour les jouer d'affilée sur la scène.</div>
-    ${c.t.length > 1 ? `<div class="small">Tous ses tags comptent : ils remplissent les besoins et font réagir les potes.</div>` : ''}
+    ${c.t.length > 1 && !S.hide ? `<div class="small">Tous ses tags comptent : ils remplissent les besoins et font réagir les potes.</div>` : ''}
     <div class="targets">
       <button class="main" data-target="scene">Sur la scène</button>
       ${withBub.map(p => `<button data-target="${p.id}">💬 À ${p.name}</button>`).join('')}
