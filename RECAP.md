@@ -129,6 +129,8 @@
 
 **Test sablier 13 + pioche de secours « fun »** (2026-12-31, **deux changements**, donc pas de conclusion ferme) : 8/8/4, 3 scènes réussies et 1 à 2/3, 2 ⏳ restants. La pioche de secours n'a servi qu'une fois, **dès l'intro** (pour préparer, pas parce qu'Enguy était bloqué). Jacques est resté bas toute la partie (deck 🔎/📜, et les bulles au hasard ne l'ont jamais fait parler). **Le bug de la bulle mangée revient** : Salle secrète 🔎 remplit la scène pendant que Paul demande 🔎, puis « Paul : bulle ignorée, −2 ». C'est la 2ᵉ fois qu'on le voit, donc correction codée (`bubbleAlsoOnFill`).
 
+**Test sablier 13 + secours n°2** (2026-12-31) : joué avec l'**ancienne version** (cache du navigateur), donc sans la correction des bulles. Le bug est revenu 2 fois sur Pierre (Araignée géante ⚔️⚔️, puis Mage fou ⚔️ joués sur la scène pendant qu'il demandait ⚔️). Pierre est descendu à 1. La pioche de secours a encore servi **au début** (2 fois sur 2) : elle sert de « préparation », pas de dépannage. Beau moment de cartes mystère : Vieux fou du village joué sur Jacques (« mal compris », raté), puis PNJ au coin du feu (+2, réussi). 5/7/8, 3 scènes sur 4 réussies.
+
 **Doutes ouverts (Claude) :**
 - ~~Bulles d'avertissement : spirale 3 fois sur 3~~ → réglé : désactivées par défaut (test du 2026-12-31).
 - **Besoins libres :** les scènes deviennent plus faciles à remplir. À compenser peut-être par un sablier plus court.
