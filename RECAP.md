@@ -130,7 +130,7 @@
 - **Combos écrits à la main** (idée d'Enguy) : ex. Gobelin nul + Tambours de bataille dans une embuscade = bonus. Le jeu à plusieurs cartes d'un coup en est l'interface naturelle. Ça demande beaucoup de contenu, donc après la stabilisation de la boucle.
 - Bonus quand un pote est conquis tôt (pour ne pas perdre le surplus au-delà de 10).
 - Des cartes qui coûtent 2 ⏳ (grosses scènes).
-- Différencier Brume et Necronomicon.
+- ~~Différencier Brume et Necronomicon~~ → fait par la refonte (Necronomicon 🪄🔎).
 
 **Méta (notes en vrac d'Enguy, rien n'est décidé)**
 - Hésitation entre procédural et full narratif. *Remarque de Claude : le proto est déjà hybride, avec des scénarios écrits et des variantes A/B tirées au hasard.*
@@ -153,6 +153,7 @@
 
 ## 8. Prochaine session
 
-1. Enguy fait le **dernier test V2.3**. Attention, beaucoup de variantes sont nouvelles : idéalement, tester d'abord les réglages par défaut (besoins libres + bulles d'avertissement + bulle via la scène), puis ajouter la durée idéale dans un 2ᵉ test. Il colle les fiches avec des réponses, même en vrac.
-2. ~~On décide : variantes, sablier, pioche~~ → fait le 2026-12-31 (tout activé, sablier 15, pioche payante). Reste à confirmer au test que l'ensemble tient.
-3. Trancher : GitHub comme seule référence du proto (proposition de Claude) ? Les modifs du proto passent alors par des commits, testées via le lien Pages.
+1. **Test A :** réglages par défaut, mais **« bulles = avertissement » décoché**. Un seul changement. But : vérifier si la spirale (3 fois sur 3) disparaît et si la table reste vivante.
+2. **Test B (à coder) :** bug de la bulle mangée par la scène. Le tag remplit la scène ET la bulle, derrière un booléen désactivé par défaut.
+3. Surveiller la **pioche payante** : 3 ⏳ sur 15 à chaque partie, et le climax raté par manque de temps 3 fois sur 3.
+4. Trancher : GitHub comme seule référence du proto (proposition de Claude) ? De fait, c'est déjà le cas.
