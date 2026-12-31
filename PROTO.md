@@ -89,8 +89,8 @@ Chaque pote n'a qu'**un seul** besoin de bulle : toutes ses répliques demandent
 - Voyage paisible en charrette — 🗣️ 🗣️ — Travailler le scénario
 - Embuscade en charrette — ⚔️ ⚔️ — Préparer les combats
 - Mage fou — ⚔️ 🪄 — Préparer les combats
-- Garde douteux — 📜 ⚔️ — Écrire des PNJ
-- Necronomicon — 🪄 🔥 — Créer des objets magiques
+- Garde douteux — 🔎 ⚔️ — Écrire des PNJ
+- Necronomicon — 🪄 🔎 — Créer des objets magiques
 - Flûte enchantée — 🪄 🔥 — Créer des objets magiques
 - Barde dragueur — 🗣️ 🔥 — Préparer la musique
 - Torrent déchaîné — 🔥 — Préparer les combats
