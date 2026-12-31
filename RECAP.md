@@ -77,6 +77,9 @@
 
 ### 2026-12-31 (réglages par défaut)
 - **Validé par Enguy :** toutes les variantes activées par défaut (pioche payante, bulle via la scène, durée idéale par scène, besoins libres, bulles d'avertissement), toujours modifiables dans « ⚙️ Réglages du test » · sablier par défaut à **15**.
+- **Idée d'Enguy, testée et validée :** **cartes mystère** (`hideCardTags`) : les cartes n'affichent que leur nom, la bulle d'un pote montre l'emote demandée. « Beaucoup plus de fun sans les symboles, même si c'est beaucoup plus dur. L'apprentissage est méga intéressant, c'est comme si je redécouvrais mes cartes. »
+- **Demandé par Enguy :** le temps de scène restant s'affiche en orange au bout du sablier, avec « scène N » à côté.
+- **Chantier lancé par Enguy :** réécrire les noms des cartes pour qu'ils collent à leurs tags (en mode mystère, le nom EST l'information).
 
 ### 2026-12-07 (GitHub)
 - **Validé par Enguy :** repo `EnguerrandM/GM-Tycoon` en **public** (gratuit, nécessaire pour GitHub Pages sans abonnement) · GitHub Pages activé depuis `main` / racine, testé sur téléphone : ça marche.
@@ -103,8 +106,13 @@
 
 **Test V2.2 n°2** (pioche payante, bulle via la scène, sablier 16, deck équilibré) : sans-faute, 3 potes conquis (9/10/10). **Deux variables ont changé**, donc on ne conclut pas. Intuition de Claude : 16, c'est trop généreux, 12 trop serré, et 14 serait un bon candidat. Paul a plafonné à 10 dès la 1ʳᵉ scène.
 
+**Tests V2.3 n°1 et n°2** (2026-12-31, tout activé, sablier 15) : « Senti MJ ? Peu » au n°1. Dans les deux parties, Paul est le seul à parler, part en spirale (bulles ignorées à −2) et décroche au n°2. Pierre est conquis dès l'intro (⚔️/🔥 partout), Jacques ne parle jamais. Enguy : le ressenti dépend de s'il **lit les cartes** ou regarde **juste les symboles**.
+- **Bug de design repéré (Claude) :** si un pote demande 🔎 et qu'on joue une carte 🔎 sur une scène qui a besoin de 🔎, le tag sert la scène et la bulle compte comme ignorée. Le jeu contredit la fiction. Correction proposée : le tag remplit la scène ET la bulle (booléen à ajouter, pas encore codé).
+
+**Test cartes mystère** (2026-12-31) : beaucoup plus fun, plus dur, apprentissage des cartes très intéressant (voir Décisions).
+
 **Doutes ouverts (Claude) :**
-- **Bulles d'avertissement :** une bulle ignorée sur un pote déjà bas (−2) peut créer une spirale vers le décrochage. Si c'est trop punitif, passer la pénalité à −1 dans ce mode.
+- **Bulles d'avertissement :** spirale vers le décrochage **constatée 2 fois sur 2** (Paul). Prochain test à faire : bulles d'avertissement décochées, rien d'autre. Sinon, pénalité à −1 dans ce mode.
 - **Bulles d'avertissement :** avec des bulles plus rares, la « bulle via la scène » servira moins. Les potes au-dessus de 5 ne parlent jamais.
 - **Besoins libres :** les scènes deviennent plus faciles à remplir. À compenser peut-être par un sablier plus court.
 - La bulle via la scène peut tuer le dilemme « scène ou pote ». Piste : +1 au lieu de +2.
