@@ -72,25 +72,31 @@ Chaque pote n'a qu'**un seul** besoin de bulle : toutes ses répliques demandent
 
 - PNJ au coin du feu — 🗣️ 📜 🔥 — Écrire des PNJ
 - Gobelin nul — ⚔️ — Préparer les combats
-- Artefact sombre — 🪄 🔎 — Créer des objets magiques
-- Aubergiste sympathique — 📜 — Travailler le scénario
-- Bruits de tempête — 🔥 — Préparer la musique
-- Tambours de bataille — ⚔️ — Préparer la musique
-- Repos au coin du feu — 🗣️ — Préparer les quêtes secondaires
+- potion de mana - 🪄 - Préparer les objets magiques
+- PNJ de taverne - 🗣️ - Écrire les PNJ
+- Musique entraînante - 🔥- Préparer la musique
+- Panneau municipal - 📜 - Préparer le scénario
+- lettre cacheté - 🔎 - Préparer le scénario
+- Statuette étrange — 🪄 🔎 — Travailler le scenario
+- Aubergiste sympathique — 📜🗣️ — Travailler le scénario
+- Bruits de tempête — 🔥🔥 — Préparer la musique
+- Tambours de bataille — ⚔️🔥 — Préparer la musique
+- Discution au coin du feu — 🗣️🗣️ — Préparer les quêtes secondaires
 - Salle secrète — 🔎 📜 — Travailler le scénario
-- Enfants orphelins — 🗣️ — Écrire des PNJ
-- Voyage en charrette — 🗣️ — Préparer les quêtes secondaires
-- Embuscade en charrette — ⚔️ — Préparer les quêtes secondaires
-- Mage fou — ⚔️ 🪄 — Écrire des PNJ
-- Garde douteux — 📜 — Écrire des PNJ
+- Enfants orphelins — 🗣️📜 — Écrire des PNJ
+- Voyage paisible en charrette — 🗣️🗣️ — Travailler le scenario
+- Embuscade en charrette — ⚔️⚔️ — Préparer les combats
+- Mage fou — ⚔️ 🪄 — préparer les combats
+- Garde douteux — 📜 ⚔️ — Écrire des PNJ
 - Necronomicon — 🪄 🔥 — Créer des objets magiques
-- Barde dragueur — 🗣️ 🔎 — Préparer la musique
+- Flute enchantée - 🪄 🔥 - créer des objets magiques
+- Barde dragueur — 🗣️ 🔥 — Préparer la musique
 - Torrent déchaîné — 🔥 — Préparer les combats
-- Vieux grimoire — 📜 — Créer des objets magiques
-- Cristal de mana — 🪄 — Créer des objets magiques
-- Tache de sang — 🔎 — Travailler le scénario
-- Vieux fou du village — 🔎 — Écrire des PNJ
-- Araignée géante — ⚔️ — Préparer les combats
+- Vieux grimoire — 📜 🔎— Créer des objets magiques
+- Cristal de mana — 🪄🪄 — Créer des objets magiques
+- Traces de sang — 🔎🔎 — Travailler le scénario
+- Vieux fou du village — 🔎 📜 — Écrire des PNJ
+- Araignée géante — ⚔️⚔️ — Préparer les combats
 - Brume — 🔥 🪄 — Travailler le scénario
 
 **Compte par tag :** ⚔️ 5 · 🗣️ 5 · 📜 5 · 🔎 5 · 🔥 5 · 🪄 5
