@@ -1,6 +1,6 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-07 (passage sur GitHub)
+> Dernière mise à jour : 2026-12-31 (nouveaux réglages par défaut)
 > Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
@@ -40,14 +40,14 @@
 
 ## 3. Règles actuelles (V2.3)
 
-**Préparation :** 15 cartes choisies parmi 22, qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, 12 par défaut, et les variantes, chacune étant un booléen dans `CFG`).
+**Préparation :** 15 cartes choisies parmi 22, qui forment le deck mélangé. Main de départ : 9. Les réglages de test sont dans un panneau « ⚙️ Réglages du test » (sablier de 4 à 30, **15 par défaut**, et les variantes, chacune étant un booléen dans `CFG`).
 
 **Séance :** 4 étapes (intro, déclencheur, péripétie, climax), chacune tirée au hasard entre une variante A et une variante B.
 
 **Chaque carte jouée = −1 ⏳.** Au choix :
 - **Sur la scène** (une carte ou plusieurs d'affilée, dans l'ordre choisi) : la carte joue **tous** ses tags. Chaque tag remplit un besoin s'il le peut. Pour chaque tag, les 3 potes réagissent (goûts + traits).
 - **Sur un pote qui a une bulle :** +2 si un des tags correspond, sinon 0.
-- **Scène suivante** (gratuit) : jugement, puis on pioche 2 cartes.
+- **Scène suivante** (gratuit) : jugement. Pas de pioche gratuite par défaut (pioche payante) ; sinon on pioche 2 cartes.
 
 **Besoins :** un bloc fixe (ex. 🔥🔥) plus des besoins à choisir.
 - `🔥/⚔️` : une case qu'on remplit avec l'un **ou** l'autre.
@@ -60,9 +60,9 @@
 - Patience de 2 ⏳, −2 si on l'ignore. Une seule demande par pote : Pierre ⚔️, Paul 🔎, Jacques 🗣️.
 - **Bulle via la scène** (`bubbleFromScene`, activé par défaut) : un tag qui ne sert pas la scène comble la bulle d'un pote (+2). 1 tag = 1 usage, la scène passe en premier.
 
-**Variante pioche payante** (`drawCostsTime`, désactivée par défaut) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
+**Pioche payante** (`drawCostsTime`, **activée par défaut** depuis le 2026-12-31) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
 
-**Variante durée idéale par scène** (`sceneOverrun`, désactivée par défaut) : durée idéale = nombre de besoins + 1 ⏳. Chaque ⏳ au-delà, « la scène traîne » : −1 à tous. Le sablier reste global.
+**Durée idéale par scène** (`sceneOverrun`, **activée par défaut** depuis le 2026-12-31) : durée idéale = nombre de besoins + 1 ⏳. Chaque ⏳ au-delà, « la scène traîne » : −1 à tous. Le sablier reste global.
 
 **Potes, tous les traits lisent la carte précédente :**
 - **Pierre** (action) : ⚔️++ 🔥+. Se lasse : ⚔️ = 0 si la carte précédente avait ⚔️.
@@ -74,6 +74,9 @@
 ---
 
 ## 4. Décisions
+
+### 2026-12-31 (réglages par défaut)
+- **Validé par Enguy :** toutes les variantes activées par défaut (pioche payante, bulle via la scène, durée idéale par scène, besoins libres, bulles d'avertissement), toujours modifiables dans « ⚙️ Réglages du test » · sablier par défaut à **15**.
 
 ### 2026-12-07 (GitHub)
 - **Validé par Enguy :** repo `EnguerrandM/GM-Tycoon` en **public** (gratuit, nécessaire pour GitHub Pages sans abonnement) · GitHub Pages activé depuis `main` / racine, testé sur téléphone : ça marche.
@@ -139,5 +142,5 @@
 ## 8. Prochaine session
 
 1. Enguy fait le **dernier test V2.3**. Attention, beaucoup de variantes sont nouvelles : idéalement, tester d'abord les réglages par défaut (besoins libres + bulles d'avertissement + bulle via la scène), puis ajouter la durée idéale dans un 2ᵉ test. Il colle les fiches avec des réponses, même en vrac.
-2. On décide : on garde chaque variante ou pas ? Quel sablier par défaut ? Pioche gratuite ou payante ?
+2. ~~On décide : variantes, sablier, pioche~~ → fait le 2026-12-31 (tout activé, sablier 15, pioche payante). Reste à confirmer au test que l'ensemble tient.
 3. Trancher : GitHub comme seule référence du proto (proposition de Claude) ? Les modifs du proto passent alors par des commits, testées via le lien Pages.

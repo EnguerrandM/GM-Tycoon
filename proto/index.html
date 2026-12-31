@@ -161,10 +161,10 @@ const CFG = {
   deckSize: 15,      // cartes choisies à la prépa
   startHand: 9,      // cartes en main au départ
   drawPerScene: 2,   // pioche gratuite à chaque fin de scène (mode normal)
-  time: 12,          // sablier
+  time: 15,          // sablier
   bubbleEvery: 3,    // une bulle tous les N points de temps
   patience: 2,       // une bulle ignorée N points de temps : −2
-  drawCostsTime: false, // BOOLÉEN de test : true = pioche payante, plus de pioche gratuite
+  drawCostsTime: true, // BOOLÉEN de test : true = pioche payante, plus de pioche gratuite
   paidDrawCount: 2,  // cartes piochées par le bouton « Piocher »
   paidDrawCost: 1,   // temps dépensé par le bouton « Piocher »
   /* Jugement d'une scène selon le nombre de besoins MANQUANTS : [0 manquant, 1, 2, 3 ou plus] */
@@ -172,7 +172,7 @@ const CFG = {
   /* BOOLÉEN de test : un tag qui ne sert pas la scène peut répondre à la bulle d'un pote (1 tag = 1 usage) */
   bubbleFromScene: true,
   /* BOOLÉEN de test : durée idéale par scène = nb de besoins + idealExtra. Au-delà : overrunPenalty à tous par ⏳ */
-  sceneOverrun: false,
+  sceneOverrun: true,
   idealExtra: 1,
   overrunPenalty: -1,
   /* BOOLÉEN de test : les groupes (🔎🔎 ou ⚔️⚔️) deviennent des cases libres 🔎/⚔️ qu'on mélange comme on veut */
