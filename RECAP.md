@@ -113,8 +113,10 @@
 
 **Test cartes mystère** (2026-12-31) : beaucoup plus fun, plus dur, apprentissage des cartes très intéressant (voir Décisions).
 
+**Test cartes mystère + refonte des cartes** (2026-12-31, réglages par défaut) : **« Beaucoup plus fun ! Il y a des moments où je suis à peu près sûr de moi sur une carte, d'autres où il faut que j'expérimente, c'est cool ça ! »** Les 3 potes ont parlé (Pierre 3 fois, Jacques 3 fois) : les doubles tags font passer les potes sous 5 plus souvent, et la table vit. Enguy a répondu 2 fois directement à Pierre (vrai choix entre la scène et un pote). Jacques décroche après 2 bulles ignorées, avec un deck chargé en 🔎/📜. **La spirale des bulles d'avertissement est constatée 3 fois sur 3** et touche n'importe quel pote, pas seulement Paul. Encore 3 pioches (3 ⏳ sur 15), climax à 3/4, temps à 0. Les tags en double qui ne servent pas la scène font quand même réagir les potes.
+
 **Doutes ouverts (Claude) :**
-- **Bulles d'avertissement :** spirale vers le décrochage **constatée 2 fois sur 2** (Paul). Prochain test à faire : bulles d'avertissement décochées, rien d'autre. Sinon, pénalité à −1 dans ce mode.
+- **Bulles d'avertissement :** spirale vers le décrochage **constatée 3 fois sur 3** (Paul ×2, Jacques ×1). Prochain test à faire : bulles d'avertissement décochées, rien d'autre. Sinon, pénalité à −1 dans ce mode.
 - **Bulles d'avertissement :** avec des bulles plus rares, la « bulle via la scène » servira moins. Les potes au-dessus de 5 ne parlent jamais.
 - **Besoins libres :** les scènes deviennent plus faciles à remplir. À compenser peut-être par un sablier plus court.
 - La bulle via la scène peut tuer le dilemme « scène ou pote ». Piste : +1 au lieu de +2.
