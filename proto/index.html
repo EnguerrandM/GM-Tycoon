@@ -120,6 +120,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
     <label class="opt"><input type="checkbox" id="overrun"> <span><b>Variante : durée idéale par scène.</b> Chaque scène a une durée idéale (ses besoins + 1 ⏳). Au-delà, « la scène traîne » : −1 à tous par ⏳ en trop.</span></label>
     <label class="opt"><input type="checkbox" id="freeGroups"> <span><b>Variante : besoins à choisir libres.</b> (🔎🔎 ou ⚔️⚔️) devient deux cases 🔎/⚔️ : tu peux remplir 🔎⚔️.</span></label>
     <label class="opt"><input type="checkbox" id="bubWarn"> <span><b>Variante : bulles = avertissement.</b> Un pote ne prend la parole que quand son fun passe sous 5.</span></label>
+    <div class="row" style="padding:4px 0"><b style="font-size:14px">Pioche de secours :</b><select id="emDraw" style="font:inherit;min-height:40px;border-radius:8px;padding:4px 8px"><option value="none">aucune</option><option value="time">1 ⏳ pour 1 carte</option><option value="fun">−1 à chaque pote pour 3 cartes</option></select></div>
     <label class="opt"><input type="checkbox" id="hideTags"> <span><b>Variante : cartes mystère.</b> Les cartes n'affichent que leur nom. Quand un pote prend la parole, sa bulle montre ce qu'il veut.</span></label>
     <label class="opt"><input type="checkbox" id="cheat"> Mode triche : voir les goûts cachés</label>
     </details>
@@ -137,7 +138,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
     <div class="hand" id="hand"></div>
     <div class="dock">
       <div class="panel hide" id="action"></div>
-      <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><span class="small" id="cardsLeft"></span></div>
+      <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><button class="ghost hide" id="emBtn"></button><span class="small" id="cardsLeft"></span></div>
     </div>
     <h2 style="margin-top:16px">Journal du MJ</h2>
     <p class="small">Ce que tu as découvert des goûts de tes potes (quand tu joues sur la scène).</p>
@@ -168,7 +169,7 @@ const CFG = {
   time: 15,          // sablier
   bubbleEvery: 3,    // une bulle tous les N points de temps
   patience: 2,       // une bulle ignorée N points de temps : −2
-  drawCostsTime: true, // BOOLÉEN de test : true = pioche payante, plus de pioche gratuite
+  drawCostsTime: false, // BOOLÉEN de test : true = pioche payante, plus de pioche gratuite
   paidDrawCount: 2,  // cartes piochées par le bouton « Piocher »
   paidDrawCost: 1,   // temps dépensé par le bouton « Piocher »
   /* Jugement d'une scène selon le nombre de besoins MANQUANTS : [0 manquant, 1, 2, 3 ou plus] */
@@ -182,10 +183,14 @@ const CFG = {
   /* BOOLÉEN de test : les groupes (🔎🔎 ou ⚔️⚔️) deviennent des cases libres 🔎/⚔️ qu'on mélange comme on veut */
   freeGroups: true,
   /* BOOLÉEN de test : un pote ne prend la parole que si son fun passe sous bubbleBelow (avertissement) */
-  bubbleWarning: true,
+  bubbleWarning: false,
   bubbleBelow: 5,
   /* BOOLÉEN de test : cartes mystère, les tags des cartes sont cachés (prépa, main, sélection). La bulle d'un pote affiche son tag. */
-  hideCardTags: true
+  hideCardTags: true,
+  /* Pioche de secours (en plus de la pioche gratuite de fin de scène) : 'none', 'time' = 1 ⏳ pour 1 carte, 'fun' = −1 à chaque pote pour 3 cartes */
+  emergencyDraw: 'fun',
+  emergencyTime: {cards: 1, cost: 1},
+  emergencyFun: {cards: 3, cost: -1}
 };
 const JUDGE_TXT = ['Scène réussie !', 'Il manque un petit truc', 'Scène bancale', 'Scène ratée : « on n\'a rien compris »'];
 
@@ -252,8 +257,10 @@ $('overrun').checked = CFG.sceneOverrun;
 $('freeGroups').checked = CFG.freeGroups;
 $('bubWarn').checked = CFG.bubbleWarning;
 $('hideTags').checked = CFG.hideCardTags;
-const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}`; };
-['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn', 'hideTags'].forEach(id => $(id).addEventListener('change', setSum));
+$('emDraw').value = CFG.emergencyDraw;
+const EM_TXT = {none: '', time: ' · secours 1⏳/carte', fun: ' · secours −1 fun/3 cartes'};
+const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}${$('paidDraw').checked ? '' : EM_TXT[$('emDraw').value]}`; };
+['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn', 'hideTags', 'emDraw'].forEach(id => $(id).addEventListener('change', setSum));
 $('hideTags').addEventListener('change', () => renderPrep());
 let timeSet = CFG.time;
 const setTime = v => { timeSet = Math.max(4, Math.min(30, v)); $('tVal').textContent = `${timeSet} ⏳`; $('tDef').textContent = timeSet === CFG.time ? '(défaut)' : `(défaut : ${CFG.time})`; if ($('setSum')) setSum(); };
@@ -275,7 +282,7 @@ $('clear').onclick = () => { picked = new Set(); renderPrep(); };
 $('start').onclick = () => {
   S = {deck: shuffle([...picked]), hand: [], fresh: [], time: timeSet, maxTime: timeSet, spent: 0, sceneIdx: 0, scene: null,
        fun: {pierre: 5, paul: 5, jacques: 5}, out: {}, bub: {}, prevTags: [],
-       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, lastBub: {}, done: false};
+       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
   drawCards(CFG.startHand); S.fresh = [];
   startScene();
   $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
@@ -394,6 +401,26 @@ function play(target) {
   render();
 }
 
+/* Pioche de secours : « Je fouille mes notes… » */
+$('emBtn').onclick = () => {
+  if (S.done || !S.deck.length || S.em === 'none') return;
+  S.deltas = {}; const lines = [];
+  if (S.em === 'time') {
+    const n = drawCards(CFG.emergencyTime.cards);
+    lines.push(`Tu fouilles tes notes : ${n} carte(s) (−${CFG.emergencyTime.cost} ⏳)`);
+    for (let i = 0; i < CFG.emergencyTime.cost; i++) tick(lines);
+    logRow(`Secours : ${n} carte(s) contre du temps`, lines);
+  } else {
+    const n = drawCards(CFG.emergencyFun.cards);
+    for (const p of POTES) addFun(p.id, CFG.emergencyFun.cost);
+    lines.push(`Tu fouilles tes notes pendant que la table attend : ${n} carte(s) (${sign(CFG.emergencyFun.cost)} à tous)`);
+    logRow(`Secours : ${n} carte(s), la table attend`, lines);
+  }
+  showRes(lines);
+  if (S.time <= 0) return endSession('time');
+  render();
+};
+
 $('draw').onclick = () => {
   if (S.done || !S.deck.length) return;
   S.deltas = {}; const lines = [];
@@ -470,7 +497,7 @@ function endSession(why) {
   const rows = S.log.map(l => l.k === 'scene'
     ? `| ${l.txt} | | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`
     : `| ${l.txt} | ${l.notes} | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`).join('\n');
-  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nVariante cartes mystère : ${S.hide ? 'OUI' : 'non'}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
+  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nVariante cartes mystère : ${S.hide ? 'OUI' : 'non'}\nPioche de secours : ${({none: 'aucune', time: '1 ⏳ pour 1 carte', fun: '−1 à chaque pote pour 3 cartes'})[S.em]}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
   $('end').classList.remove('hide');
   setTimeout(() => $('end').scrollIntoView({behavior: 'smooth'}), 50);
 }
@@ -524,6 +551,9 @@ function render() {
   $('draw').classList.toggle('hide', !S.paid || S.done);
   $('draw').textContent = `Piocher ${CFG.paidDrawCount} (−${CFG.paidDrawCost} ⏳)`;
   $('draw').disabled = !S.deck.length;
+  $('emBtn').classList.toggle('hide', S.em === 'none' || S.done);
+  $('emBtn').textContent = S.em === 'time' ? `📝 Fouiller mes notes : ${CFG.emergencyTime.cards} carte (−${CFG.emergencyTime.cost} ⏳)` : `📝 Fouiller mes notes : ${CFG.emergencyFun.cards} cartes (${sign(CFG.emergencyFun.cost)} à tous)`;
+  $('emBtn').disabled = !S.deck.length;
   renderAction(); renderJournal();
 }
 

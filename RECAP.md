@@ -47,7 +47,8 @@
 **Chaque carte jouée = −1 ⏳.** Au choix :
 - **Sur la scène** (une carte ou plusieurs d'affilée, dans l'ordre choisi) : la carte joue **tous** ses tags. Chaque tag remplit un besoin s'il le peut. Pour chaque tag, les 3 potes réagissent (goûts + traits).
 - **Sur un pote qui a une bulle :** +2 si un des tags correspond, sinon 0.
-- **Scène suivante** (gratuit) : jugement. Pas de pioche gratuite par défaut (pioche payante) ; sinon on pioche 2 cartes.
+- **Scène suivante** (gratuit) : jugement, puis on pioche 2 cartes.
+- **Pioche de secours** (`emergencyDraw`, idée d'Enguy, à tester) : bouton « 📝 Fouiller mes notes ». Version `fun` (par défaut) : 3 cartes pour −1 à chaque pote, sans temps. Version `time` : 1 carte pour 1 ⏳. Choix dans ⚙️.
 
 **Besoins :** un bloc fixe (ex. 🔥🔥) plus des besoins à choisir.
 - `🔥/⚔️` : une case qu'on remplit avec l'un **ou** l'autre.
@@ -56,11 +57,11 @@
 **Jugement d'une scène (besoins manquants) :** 0 : +1 à tous · 1 : 0 · 2 : −1 · 3 ou plus : −2 (`CFG.judgeByMissing`). Si le temps tombe à 0, la scène en cours est jugée automatiquement, et chaque scène non jouée coûte −2.
 
 **Bulles :**
-- **Mode avertissement** (`bubbleWarning`, activé par défaut, idée d'Enguy) : un pote ne prend la parole que si son fun est **sous 5** (`bubbleBelow`). Au plus une bulle tous les 3 ⏳ par pote. Désactivé, on revient à une bulle tous les 3 ⏳ sur un pote au hasard.
+- **Mode avertissement** (`bubbleWarning`, **désactivé par défaut** depuis le 2026-12-31, idée d'Enguy) : un pote ne prend la parole que si son fun est **sous 5** (`bubbleBelow`). Au plus une bulle tous les 3 ⏳ par pote. Désactivé, on revient à une bulle tous les 3 ⏳ sur un pote au hasard.
 - Patience de 2 ⏳, −2 si on l'ignore. Une seule demande par pote : Pierre ⚔️, Paul 🔎, Jacques 🗣️.
 - **Bulle via la scène** (`bubbleFromScene`, activé par défaut) : un tag qui ne sert pas la scène comble la bulle d'un pote (+2). 1 tag = 1 usage, la scène passe en premier.
 
-**Pioche payante** (`drawCostsTime`, **activée par défaut** depuis le 2026-12-31) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
+**Pioche payante** (`drawCostsTime`, **désactivée par défaut** depuis le 2026-12-31, retour à la pioche gratuite de 2 cartes en fin de scène) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
 
 **Durée idéale par scène** (`sceneOverrun`, **activée par défaut** depuis le 2026-12-31) : durée idéale = nombre de besoins + 1 ⏳. Chaque ⏳ au-delà, « la scène traîne » : −1 à tous. Le sablier reste global.
 
@@ -74,6 +75,11 @@
 ---
 
 ## 4. Décisions
+
+### 2026-12-31 (fin d'après-midi)
+- **Validé par Enguy après test :** bulles d'avertissement **désactivées** par défaut (« c'est mieux comme ça ») · pioche **gratuite** en fin de scène par défaut (« cool de piocher un peu quand tu finis une scène »).
+- **Idée d'Enguy, à tester :** pioche de secours quand on n'a plus rien à jouer. Deux versions codées : −1 à chaque pote pour 3 cartes (thème : le MJ fouille ses notes, la table attend), ou 1 ⏳ pour 1 carte.
+- **Remarque de Claude :** le deck est limité à 15 cartes, déjà entièrement pioché au climax avec la pioche gratuite. La pioche de secours **avance** des cartes, elle n'en **ajoute** pas. La version « fun » est plus intéressante, parce que le temps n'est plus rare (4 ⏳ restants sur les deux dernières parties).
 
 ### 2026-12-31 (réglages par défaut)
 - **Validé par Enguy :** toutes les variantes activées par défaut (pioche payante, bulle via la scène, durée idéale par scène, besoins libres, bulles d'avertissement), toujours modifiables dans « ⚙️ Réglages du test » · sablier par défaut à **15**.
@@ -118,6 +124,8 @@
 **Test pioche gratuite** (2026-12-31, réglages par défaut sauf **pioche payante décochée**, un seul changement) : meilleure partie jusqu'ici. **Personne ne décroche (9/10/6)**, 3 scènes réussies et 1 à 3/4, **4 ⏳ restants**. Pierre parle 3 fois (1 bulle ignorée), une bulle comblée via la scène (Garde douteux). La péripétie A est ratée (3/4) parce que le deck ne contenait **aucune carte 🪄** : c'est la conséquence de la prépa à l'aveugle (tu découvres tes cartes, y compris ce qui manque à ton deck). Pas de réponses écrites.
 - **Hypothèse (Claude) :** la spirale des bulles est liée à la **pression du temps**. Avec la pioche payante, il n'y a plus de ⏳ pour répondre aux bulles ; avec la pioche gratuite, on a de la marge et personne ne décroche. Contrepartie : 4 ⏳ restants, c'est peut-être trop confortable.
 
+**Test sans bulles d'avertissement** (2026-12-31, pioche gratuite, sablier 15) : personne ne décroche (3/10/10), 2 scènes réussies et 2 à 3/4, 4 ⏳ restants. Les bulles tombent au hasard sur Jacques (×2) et Paul (×1), **Pierre ne parle jamais et finit à 3** (il est descendu à 1). Le deck contenait peu de ⚔️ (choisi à l'aveugle). Enguy préfère sans les bulles d'avertissement.
+
 **Doutes ouverts (Claude) :**
 - **Bulles d'avertissement :** spirale vers le décrochage **constatée 3 fois sur 3** (Paul ×2, Jacques ×1). Prochain test à faire : bulles d'avertissement décochées, rien d'autre. Sinon, pénalité à −1 dans ce mode.
 - **Bulles d'avertissement :** avec des bulles plus rares, la « bulle via la scène » servira moins. Les potes au-dessus de 5 ne parlent jamais.
@@ -156,7 +164,7 @@
 
 ## 8. Prochaine session
 
-1. **Test A :** réglages par défaut, mais **« bulles = avertissement » décoché**. Un seul changement. But : vérifier si la spirale (3 fois sur 3) disparaît et si la table reste vivante.
-2. **Test B (à coder) :** bug de la bulle mangée par la scène. Le tag remplit la scène ET la bulle, derrière un booléen désactivé par défaut.
-3. Surveiller la **pioche payante** : 3 ⏳ sur 15 à chaque partie, et le climax raté par manque de temps 3 fois sur 3.
-4. Trancher : GitHub comme seule référence du proto (proposition de Claude) ? De fait, c'est déjà le cas.
+1. **Tester la pioche de secours** version « fun » (par défaut), puis la version « temps » dans un autre test.
+2. **Bug de la bulle mangée par la scène** (pas encore codé) : le tag remplit la scène ET la bulle, derrière un booléen.
+3. **Sablier :** 4 ⏳ restants sur les deux dernières parties. Essayer 13 quand la pioche de secours sera fixée.
+4. Les bulles tirées au hasard peuvent oublier un pote (Pierre jamais servi au dernier test). À surveiller.
