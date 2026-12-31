@@ -202,17 +202,21 @@ const POTES = [
 ];
 
 const CARDS = [
+  /* Refonte d'Enguy (2026-12-31) : 28 cartes, beaucoup de doubles tags. Un tag en double (ex. 'AA') remplit 2 besoins et fait réagir 2 fois. */
   ['PNJ au coin du feu','SIA','Écrire des PNJ'],['Gobelin nul','D','Préparer les combats'],
-  ['Artefact sombre','ME','Créer des objets magiques'],['Aubergiste sympathique','I','Travailler le scénario'],
-  ['Bruits de tempête','A','Préparer la musique'],['Tambours de bataille','D','Préparer la musique'],
-  ['Repos au coin du feu','S','Préparer les quêtes secondaires'],['Salle secrète','EI','Travailler le scénario'],
-  ['Enfants orphelins','S','Écrire des PNJ'],['Voyage en charrette','S','Préparer les quêtes secondaires'],
-  ['Embuscade en charrette','D','Préparer les quêtes secondaires'],['Mage fou','DM','Écrire des PNJ'],
-  ['Garde douteux','I','Écrire des PNJ'],['Necronomicon','MA','Créer des objets magiques'],
-  ['Barde dragueur','SE','Préparer la musique'],['Torrent déchaîné','A','Préparer les combats'],
-  ['Vieux grimoire','I','Créer des objets magiques'],['Cristal de mana','M','Créer des objets magiques'],
-  ['Tache de sang','E','Travailler le scénario'],['Vieux fou du village','E','Écrire des PNJ'],
-  ['Araignée géante','D','Préparer les combats'],['Brume','AM','Travailler le scénario']
+  ['Potion de mana','M','Créer des objets magiques'],['PNJ de taverne','S','Écrire des PNJ'],
+  ['Musique entraînante','A','Préparer la musique'],['Panneau municipal','I','Travailler le scénario'],
+  ['Lettre cachetée','E','Travailler le scénario'],['Statuette étrange','ME','Travailler le scénario'],
+  ['Aubergiste sympathique','IS','Travailler le scénario'],['Bruits de tempête','AA','Préparer la musique'],
+  ['Tambours de bataille','DA','Préparer la musique'],['Discussion au coin du feu','SS','Préparer les quêtes secondaires'],
+  ['Salle secrète','EI','Travailler le scénario'],['Enfants orphelins','SI','Écrire des PNJ'],
+  ['Voyage paisible en charrette','SS','Travailler le scénario'],['Embuscade en charrette','DD','Préparer les combats'],
+  ['Mage fou','DM','Préparer les combats'],['Garde douteux','ID','Écrire des PNJ'],
+  ['Necronomicon','MA','Créer des objets magiques'],['Flûte enchantée','MA','Créer des objets magiques'],
+  ['Barde dragueur','SA','Préparer la musique'],['Torrent déchaîné','A','Préparer les combats'],
+  ['Vieux grimoire','IE','Créer des objets magiques'],['Cristal de mana','MM','Créer des objets magiques'],
+  ['Traces de sang','EE','Travailler le scénario'],['Vieux fou du village','EI','Écrire des PNJ'],
+  ['Araignée géante','DD','Préparer les combats'],['Brume','AM','Travailler le scénario']
 ].map(([n,t,f]) => ({n, t: t.split(''), f}));
 
 /* Besoins d'une scène, élément par élément :

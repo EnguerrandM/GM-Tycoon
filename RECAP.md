@@ -1,6 +1,6 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-31 (nouveaux réglages par défaut)
+> Dernière mise à jour : 2026-12-31 (cartes mystère, refonte des cartes)
 > Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
@@ -80,6 +80,8 @@
 - **Idée d'Enguy, testée et validée :** **cartes mystère** (`hideCardTags`) : les cartes n'affichent que leur nom, la bulle d'un pote montre l'emote demandée. « Beaucoup plus de fun sans les symboles, même si c'est beaucoup plus dur. L'apprentissage est méga intéressant, c'est comme si je redécouvrais mes cartes. »
 - **Demandé par Enguy :** le temps de scène restant s'affiche en orange au bout du sablier, avec « scène N » à côté.
 - **Chantier lancé par Enguy :** réécrire les noms des cartes pour qu'ils collent à leurs tags (en mode mystère, le nom EST l'information).
+- **Fait par Enguy (intuition à tester) :** refonte des cartes : **28 cartes** (contre 22), beaucoup de **doubles tags**, **50 tags** au total (contre 30). Idée : des cartes plus puissantes compensent la difficulté du mode mystère. Reporté dans le code par Claude (orthographe et catégories harmonisées).
+- **Points de vigilance (Claude) :** chaque tag fait réagir les 3 potes, donc les doubles tags doublent aussi les variations de fun (Pierre +4 sur ⚔️⚔️, Paul −2). La spirale de Paul pourrait s'accélérer. Le compte n'est plus équilibré : 🔥 10, 🗣️ 9 mais 🔎 7, alors que 🔎 est le goût préféré de Paul, déjà la victime des tests. Le deck de 15 contient environ 27 tags pour environ 14 besoins : les scènes vont devenir faciles, et la difficulté va se déplacer sur les potes (ce qui est plutôt dans l'esprit du jeu).
 
 ### 2026-12-07 (GitHub)
 - **Validé par Enguy :** repo `EnguerrandM/GM-Tycoon` en **public** (gratuit, nécessaire pour GitHub Pages sans abonnement) · GitHub Pages activé depuis `main` / racine, testé sur téléphone : ça marche.

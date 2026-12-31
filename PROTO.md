@@ -68,38 +68,40 @@ Chaque pote n'a qu'**un seul** besoin de bulle : toutes ses répliques demandent
 
 ---
 
-## 3. Les cartes (22)
+## 3. Les cartes (28)
+
+> Refonte d'Enguy le 2026-12-31 : noms retravaillés pour coller aux tags (mode cartes mystère), 6 cartes en plus, beaucoup de doubles tags.
 
 - PNJ au coin du feu — 🗣️ 📜 🔥 — Écrire des PNJ
 - Gobelin nul — ⚔️ — Préparer les combats
-- potion de mana - 🪄 - Préparer les objets magiques
-- PNJ de taverne - 🗣️ - Écrire les PNJ
-- Musique entraînante - 🔥- Préparer la musique
-- Panneau municipal - 📜 - Préparer le scénario
-- lettre cacheté - 🔎 - Préparer le scénario
-- Statuette étrange — 🪄 🔎 — Travailler le scenario
-- Aubergiste sympathique — 📜🗣️ — Travailler le scénario
-- Bruits de tempête — 🔥🔥 — Préparer la musique
-- Tambours de bataille — ⚔️🔥 — Préparer la musique
-- Discution au coin du feu — 🗣️🗣️ — Préparer les quêtes secondaires
+- Potion de mana — 🪄 — Créer des objets magiques
+- PNJ de taverne — 🗣️ — Écrire des PNJ
+- Musique entraînante — 🔥 — Préparer la musique
+- Panneau municipal — 📜 — Travailler le scénario
+- Lettre cachetée — 🔎 — Travailler le scénario
+- Statuette étrange — 🪄 🔎 — Travailler le scénario
+- Aubergiste sympathique — 📜 🗣️ — Travailler le scénario
+- Bruits de tempête — 🔥 🔥 — Préparer la musique
+- Tambours de bataille — ⚔️ 🔥 — Préparer la musique
+- Discussion au coin du feu — 🗣️ 🗣️ — Préparer les quêtes secondaires
 - Salle secrète — 🔎 📜 — Travailler le scénario
-- Enfants orphelins — 🗣️📜 — Écrire des PNJ
-- Voyage paisible en charrette — 🗣️🗣️ — Travailler le scenario
-- Embuscade en charrette — ⚔️⚔️ — Préparer les combats
-- Mage fou — ⚔️ 🪄 — préparer les combats
+- Enfants orphelins — 🗣️ 📜 — Écrire des PNJ
+- Voyage paisible en charrette — 🗣️ 🗣️ — Travailler le scénario
+- Embuscade en charrette — ⚔️ ⚔️ — Préparer les combats
+- Mage fou — ⚔️ 🪄 — Préparer les combats
 - Garde douteux — 📜 ⚔️ — Écrire des PNJ
 - Necronomicon — 🪄 🔥 — Créer des objets magiques
-- Flute enchantée - 🪄 🔥 - créer des objets magiques
+- Flûte enchantée — 🪄 🔥 — Créer des objets magiques
 - Barde dragueur — 🗣️ 🔥 — Préparer la musique
 - Torrent déchaîné — 🔥 — Préparer les combats
-- Vieux grimoire — 📜 🔎— Créer des objets magiques
-- Cristal de mana — 🪄🪄 — Créer des objets magiques
-- Traces de sang — 🔎🔎 — Travailler le scénario
+- Vieux grimoire — 📜 🔎 — Créer des objets magiques
+- Cristal de mana — 🪄 🪄 — Créer des objets magiques
+- Traces de sang — 🔎 🔎 — Travailler le scénario
 - Vieux fou du village — 🔎 📜 — Écrire des PNJ
-- Araignée géante — ⚔️⚔️ — Préparer les combats
+- Araignée géante — ⚔️ ⚔️ — Préparer les combats
 - Brume — 🔥 🪄 — Travailler le scénario
 
-**Compte par tag :** ⚔️ 5 · 🗣️ 5 · 📜 5 · 🔎 5 · 🔥 5 · 🪄 5
+**Compte par tag :** ⚔️ 8 · 🗣️ 9 · 📜 8 · 🔎 7 · 🔥 10 · 🪄 8 (total 50 tags, contre 30 avant)
 
 ---
 
