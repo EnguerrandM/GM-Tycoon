@@ -60,6 +60,7 @@
 - **Mode avertissement** (`bubbleWarning`, **désactivé par défaut** depuis le 2026-12-31, idée d'Enguy) : un pote ne prend la parole que si son fun est **sous 5** (`bubbleBelow`). Au plus une bulle tous les 3 ⏳ par pote. Désactivé, on revient à une bulle tous les 3 ⏳ sur un pote au hasard.
 - Patience de 2 ⏳, −2 si on l'ignore. Une seule demande par pote : Pierre ⚔️, Paul 🔎, Jacques 🗣️.
 - **Bulle via la scène** (`bubbleFromScene`, activé par défaut) : un tag qui ne sert pas la scène comble la bulle d'un pote (+2). 1 tag = 1 usage, la scène passe en premier.
+- **La scène écoute aussi les potes** (`bubbleAlsoOnFill`, activé par défaut le 2026-12-31, à tester) : un tag qui remplit la scène comble **en plus** la bulle d'un pote qui demande ce tag (+2). Ça corrige « la bulle mangée par la scène ».
 
 **Pioche payante** (`drawCostsTime`, **désactivée par défaut** depuis le 2026-12-31, retour à la pioche gratuite de 2 cartes en fin de scène) : pas de pioche gratuite, un bouton « Piocher 2 pour −1 ⏳ ». Piocher fait aussi vieillir les bulles.
 
@@ -115,7 +116,7 @@
 **Test V2.2 n°2** (pioche payante, bulle via la scène, sablier 16, deck équilibré) : sans-faute, 3 potes conquis (9/10/10). **Deux variables ont changé**, donc on ne conclut pas. Intuition de Claude : 16, c'est trop généreux, 12 trop serré, et 14 serait un bon candidat. Paul a plafonné à 10 dès la 1ʳᵉ scène.
 
 **Tests V2.3 n°1 et n°2** (2026-12-31, tout activé, sablier 15) : « Senti MJ ? Peu » au n°1. Dans les deux parties, Paul est le seul à parler, part en spirale (bulles ignorées à −2) et décroche au n°2. Pierre est conquis dès l'intro (⚔️/🔥 partout), Jacques ne parle jamais. Enguy : le ressenti dépend de s'il **lit les cartes** ou regarde **juste les symboles**.
-- **Bug de design repéré (Claude) :** si un pote demande 🔎 et qu'on joue une carte 🔎 sur une scène qui a besoin de 🔎, le tag sert la scène et la bulle compte comme ignorée. Le jeu contredit la fiction. Correction proposée : le tag remplit la scène ET la bulle (booléen à ajouter, pas encore codé).
+- **Bug de design repéré (Claude) :** si un pote demande 🔎 et qu'on joue une carte 🔎 sur une scène qui a besoin de 🔎, le tag sert la scène et la bulle compte comme ignorée. Le jeu contredit la fiction. → Corrigé le 2026-12-31 (`bubbleAlsoOnFill`).
 
 **Test cartes mystère** (2026-12-31) : beaucoup plus fun, plus dur, apprentissage des cartes très intéressant (voir Décisions).
 
@@ -125,6 +126,8 @@
 - **Hypothèse (Claude) :** la spirale des bulles est liée à la **pression du temps**. Avec la pioche payante, il n'y a plus de ⏳ pour répondre aux bulles ; avec la pioche gratuite, on a de la marge et personne ne décroche. Contrepartie : 4 ⏳ restants, c'est peut-être trop confortable.
 
 **Test sans bulles d'avertissement** (2026-12-31, pioche gratuite, sablier 15) : personne ne décroche (3/10/10), 2 scènes réussies et 2 à 3/4, 4 ⏳ restants. Les bulles tombent au hasard sur Jacques (×2) et Paul (×1), **Pierre ne parle jamais et finit à 3** (il est descendu à 1). Le deck contenait peu de ⚔️ (choisi à l'aveugle). Enguy préfère sans les bulles d'avertissement.
+
+**Test sablier 13 + pioche de secours « fun »** (2026-12-31, **deux changements**, donc pas de conclusion ferme) : 8/8/4, 3 scènes réussies et 1 à 2/3, 2 ⏳ restants. La pioche de secours n'a servi qu'une fois, **dès l'intro** (pour préparer, pas parce qu'Enguy était bloqué). Jacques est resté bas toute la partie (deck 🔎/📜, et les bulles au hasard ne l'ont jamais fait parler). **Le bug de la bulle mangée revient** : Salle secrète 🔎 remplit la scène pendant que Paul demande 🔎, puis « Paul : bulle ignorée, −2 ». C'est la 2ᵉ fois qu'on le voit, donc correction codée (`bubbleAlsoOnFill`).
 
 **Doutes ouverts (Claude) :**
 - ~~Bulles d'avertissement : spirale 3 fois sur 3~~ → réglé : désactivées par défaut (test du 2026-12-31).
@@ -164,6 +167,6 @@
 ## 8. Prochaine session
 
 1. **Tester la pioche de secours** version « fun » (par défaut), puis la version « temps » dans un autre test.
-2. **Bug de la bulle mangée par la scène** (pas encore codé) : le tag remplit la scène ET la bulle, derrière un booléen.
-3. **Sablier :** 4 ⏳ restants sur les deux dernières parties. Essayer 13 quand la pioche de secours sera fixée.
+2. ~~Bug de la bulle mangée par la scène~~ → codé (`bubbleAlsoOnFill`, activé par défaut), **à tester** : même réglages que le dernier test (sablier 13, secours « fun »), seul ce changement est nouveau.
+3. **Sablier :** 13 testé une fois (2 ⏳ restants), avec la pioche de secours en même temps. À confirmer.
 4. Les bulles tirées au hasard peuvent oublier un pote (Pierre jamais servi au dernier test). À surveiller.

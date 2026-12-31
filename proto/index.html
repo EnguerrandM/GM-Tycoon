@@ -117,6 +117,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
     <label class="opt"><input type="checkbox" id="paidDraw"> <span><b>Variante : piocher coûte du temps.</b> Pas de pioche gratuite entre les scènes : un bouton « Piocher » te donne des cartes contre du temps.</span></label>
     <label class="opt"><input type="checkbox" id="bubScene"> <span><b>Variante : une carte jouée sur la scène peut aussi répondre à une bulle.</b> Un tag qui ne sert pas la scène comble la bulle d'un pote (1 tag = 1 usage).</span></label>
     <div class="row" style="padding:4px 0"><b style="font-size:14px">Sablier de la séance :</b><button class="ghost" id="tMinus" aria-label="Moins de temps">−</button><span class="px" id="tVal" style="min-width:3.5em;text-align:center"></span><button class="ghost" id="tPlus" aria-label="Plus de temps">+</button><span class="small" id="tDef"></span></div>
+    <label class="opt"><input type="checkbox" id="bubFill"> <span><b>Variante : la scène écoute aussi les potes.</b> Si un pote demande 🔎 et que tu joues 🔎 sur la scène, sa bulle est comblée en plus.</span></label>
     <label class="opt"><input type="checkbox" id="overrun"> <span><b>Variante : durée idéale par scène.</b> Chaque scène a une durée idéale (ses besoins + 1 ⏳). Au-delà, « la scène traîne » : −1 à tous par ⏳ en trop.</span></label>
     <label class="opt"><input type="checkbox" id="freeGroups"> <span><b>Variante : besoins à choisir libres.</b> (🔎🔎 ou ⚔️⚔️) devient deux cases 🔎/⚔️ : tu peux remplir 🔎⚔️.</span></label>
     <label class="opt"><input type="checkbox" id="bubWarn"> <span><b>Variante : bulles = avertissement.</b> Un pote ne prend la parole que quand son fun passe sous 5.</span></label>
@@ -188,6 +189,8 @@ const CFG = {
   /* BOOLÉEN de test : cartes mystère, les tags des cartes sont cachés (prépa, main, sélection). La bulle d'un pote affiche son tag. */
   hideCardTags: true,
   /* Pioche de secours (en plus de la pioche gratuite de fin de scène) : 'none', 'time' = 1 ⏳ pour 1 carte, 'fun' = −1 à chaque pote pour 3 cartes */
+  /* BOOLÉEN de test : un tag qui remplit la scène comble AUSSI la bulle d'un pote qui demande ce tag (corrige « la bulle mangée par la scène ») */
+  bubbleAlsoOnFill: true,
   emergencyDraw: 'fun',
   emergencyTime: {cards: 1, cost: 1},
   emergencyFun: {cards: 3, cost: -1}
@@ -257,10 +260,11 @@ $('overrun').checked = CFG.sceneOverrun;
 $('freeGroups').checked = CFG.freeGroups;
 $('bubWarn').checked = CFG.bubbleWarning;
 $('hideTags').checked = CFG.hideCardTags;
+$('bubFill').checked = CFG.bubbleAlsoOnFill;
 $('emDraw').value = CFG.emergencyDraw;
 const EM_TXT = {none: '', time: ' · secours 1⏳/carte', fun: ' · secours −1 fun/3 cartes'};
-const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}${$('paidDraw').checked ? '' : EM_TXT[$('emDraw').value]}`; };
-['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn', 'hideTags', 'emDraw'].forEach(id => $(id).addEventListener('change', setSum));
+const setSum = () => { $('setSum').textContent = `· ⏳ ${timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('bubFill').checked ? ' · scène écoute' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}${$('paidDraw').checked ? '' : EM_TXT[$('emDraw').value]}`; };
+['paidDraw', 'bubScene', 'overrun', 'freeGroups', 'bubWarn', 'hideTags', 'emDraw', 'bubFill'].forEach(id => $(id).addEventListener('change', setSum));
 $('hideTags').addEventListener('change', () => renderPrep());
 let timeSet = CFG.time;
 const setTime = v => { timeSet = Math.max(4, Math.min(30, v)); $('tVal').textContent = `${timeSet} ⏳`; $('tDef').textContent = timeSet === CFG.time ? '(défaut)' : `(défaut : ${CFG.time})`; if ($('setSum')) setSum(); };
@@ -282,7 +286,7 @@ $('clear').onclick = () => { picked = new Set(); renderPrep(); };
 $('start').onclick = () => {
   S = {deck: shuffle([...picked]), hand: [], fresh: [], time: timeSet, maxTime: timeSet, spent: 0, sceneIdx: 0, scene: null,
        fun: {pierre: 5, paul: 5, jacques: 5}, out: {}, bub: {}, prevTags: [],
-       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
+       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, bubFill: $('bubFill').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
   drawCards(CFG.startHand); S.fresh = [];
   startScene();
   $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
@@ -356,6 +360,12 @@ function playCard(ci, target, lines) {
   if (target === 'scene') {
     const ok = tags.filter(t => fill(t));
     if (ok.length) lines.push(`Besoin(s) rempli(s) : ${tagsTxt(ok)}`);
+    if (S.bubFill) for (const t of ok) {
+      const p = POTES.find(x => S.bub[x.id] && S.bub[x.id].t === t && !S.out[x.id]);
+      if (!p) continue;
+      addFun(p.id, 2); delete S.bub[p.id];
+      lines.push(`${p.name} se sent écouté : la scène lui donne son ${TAGS[t]} (+2, bulle)`);
+    }
     const miss = tags.slice(); ok.forEach(t => miss.splice(miss.indexOf(t), 1));
     if (S.bubScene) for (const t of miss.slice()) {
       const p = POTES.find(x => S.bub[x.id] && S.bub[x.id].t === t && !S.out[x.id]);
@@ -497,7 +507,7 @@ function endSession(why) {
   const rows = S.log.map(l => l.k === 'scene'
     ? `| ${l.txt} | | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`
     : `| ${l.txt} | ${l.notes} | ${l.fun.pierre} | ${l.fun.paul} | ${l.fun.jacques} |`).join('\n');
-  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nVariante cartes mystère : ${S.hide ? 'OUI' : 'non'}\nPioche de secours : ${({none: 'aucune', time: '1 ⏳ pour 1 carte', fun: '−1 à chaque pote pour 3 cartes'})[S.em]}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
+  $('md').textContent = `## Fiche de test V2.3\n\nVariante pioche payante : ${S.paid ? 'OUI' : 'non'}\nVariante bulle via la scène : ${S.bubScene ? 'OUI' : 'non'}\nVariante durée idéale par scène : ${S.overrun ? 'OUI' : 'non'}\nVariante besoins libres : ${S.freeGroups ? 'OUI' : 'non'}\nVariante bulles = avertissement (sous ${CFG.bubbleBelow}) : ${S.bubWarn ? 'OUI' : 'non'}\nVariante cartes mystère : ${S.hide ? 'OUI' : 'non'}\nVariante la scène écoute aussi les potes : ${S.bubFill ? 'OUI' : 'non'}\nPioche de secours : ${({none: 'aucune', time: '1 ⏳ pour 1 carte', fun: '−1 à chaque pote pour 3 cartes'})[S.em]}\nTrait de Jacques : +1 si la carte précédente avait 🗣️\nSablier de départ : ${S.maxTime}\nDeck : ${[...picked].map(i => CARDS[i].n).join(', ')}\nTemps restant : ${Math.max(0, S.time)} / ${S.maxTime}\nCartes jamais jouées : ${S.hand.length} en main, ${S.deck.length} dans le deck\n\n| Action | Effets | Pierre | Paul | Jacques |\n|---|---|---|---|---|\n| Départ | | 5 | 5 | 5 |\n${rows}\n\n**Réponses :**\n- Dû choisir entre la scène et un pote ? \n- Manqué de temps ? \n- Bâclé une scène volontairement ? \n- Senti MJ ? \n- Les cartes multi-tags : puissantes, piégeuses, ou les deux ? \n- La pioche${S.paid ? ' payante' : ''} : intéressante ou frustrante ? \n- Ce qui m'a ennuyé : \n`;
   $('end').classList.remove('hide');
   setTimeout(() => $('end').scrollIntoView({behavior: 'smooth'}), 50);
 }
