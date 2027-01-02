@@ -1,6 +1,6 @@
 # RECAP — Jeu de MJ (titre provisoire)
 
-> Dernière mise à jour : 2026-12-31 (V2.4 : cartes mystère, refonte des cartes, pioche gratuite + secours, sablier = besoins)
+> Dernière mise à jour : 2027-01-02 (V2.4 validée comme boucle de base)
 > Document de continuité. Il est dans le repo GitHub [EnguerrandM/GM-Tycoon](https://github.com/EnguerrandM/GM-Tycoon) et dans les docs du projet claude.ai « jeu Simulation mJ », avec `PROTO.md` / `PROTO_MJSIMU2_V2.md` (les données du proto). **Ce RECAP fait foi** : le doc PROTO a un peu de retard sur les traits et les variantes de la V2.3.
 
 ---
@@ -28,7 +28,7 @@
 | **V2.1** | Multi-tags, besoins alternatifs, pioche, sablier réglable, plusieurs cartes d'un coup, variante pioche payante | Testée avec la V2.2. |
 | **V2.2** | Bulles mono-tag, carte Brume, jugement par besoins manquants, bulle comblée via la scène | ✅ **« Beaucoup plus fun qu'avant. La boucle de base commence vraiment à être intéressante. »** (Enguy, 2026-12-06) |
 | **V2.3** | Trait de Jacques corrigé, durée idéale par scène, besoins libres, bulles = avertissement, interface mobile (dock en bas) | Testée le 2026-12-31 : « Senti MJ ? Peu » avec les symboles visibles. |
-| **V2.4** | Cartes mystère, refonte des cartes (28, doubles tags), pioche gratuite + pioche de secours « fun », plus de bulles d'avertissement, la scène écoute aussi les potes, sablier = total des besoins | ✅ **« Beaucoup plus fun ! »** · « Ça me semble pas mal du tout comme ça honnêtement !!! » (Enguy, 2026-12-31). **Config de référence.** |
+| **V2.4** | Cartes mystère, refonte des cartes (28, doubles tags), pioche gratuite + pioche de secours « fun », plus de bulles d'avertissement, la scène écoute aussi les potes, sablier = total des besoins | ✅ **« Beaucoup plus fun ! »** · « Ça me semble pas mal du tout comme ça honnêtement !!! » (Enguy, 2026-12-31) · « Très cool comme ça pour la boucle de base » (2027-01-02). **Config de référence.** |
 
 **Leçons apprises :**
 - Si un bonus collectif (scène) écrase les réactions individuelles, les joueurs deviennent des jauges passives.
@@ -136,6 +136,9 @@
 **Test sablier 13 + pioche de secours « fun »** (2026-12-31, **deux changements**, donc pas de conclusion ferme) : 8/8/4, 3 scènes réussies et 1 à 2/3, 2 ⏳ restants. La pioche de secours n'a servi qu'une fois, **dès l'intro** (pour préparer, pas parce qu'Enguy était bloqué). Jacques est resté bas toute la partie (deck 🔎/📜, et les bulles au hasard ne l'ont jamais fait parler). **Le bug de la bulle mangée revient** : Salle secrète 🔎 remplit la scène pendant que Paul demande 🔎, puis « Paul : bulle ignorée, −2 ». C'est la 2ᵉ fois qu'on le voit, donc correction codée (`bubbleAlsoOnFill`).
 
 **Test sablier 13 + secours n°2** (2026-12-31) : joué avec l'**ancienne version** (cache du navigateur), donc sans la correction des bulles. Le bug est revenu 2 fois sur Pierre (Araignée géante ⚔️⚔️, puis Mage fou ⚔️ joués sur la scène pendant qu'il demandait ⚔️). Pierre est descendu à 1. La pioche de secours a encore servi **au début** (2 fois sur 2) : elle sert de « préparation », pas de dépannage. Beau moment de cartes mystère : Vieux fou du village joué sur Jacques (« mal compris », raté), puis PNJ au coin du feu (+2, réussi). 5/7/8, 3 scènes sur 4 réussies.
+
+**Test V2.4 n°1** (2027-01-02, bonne version, config de référence, sablier 14) : **« Je trouve ça très cool comme ça pour la boucle de base de gameplay ! »** Partie parfaite : **4 scènes sur 4 réussies, 10/9/8, 5 ⏳ restants, 6 cartes jamais jouées.** 2 bulles comblées via la scène (Barde dragueur pour Jacques, Vieux fou du village pour Paul), aucune ignorée. La pioche de secours est encore prise **dès le début** (3 fois sur 3).
+- **Remarque de Claude :** c'est une seule partie, mais elle penche vers le **trop facile** (les doubles tags remplissent vite les scènes, comme prévu). Pas grave à ce stade : la difficulté viendra du contenu (scènes plus exigeantes, potes plus durs, plus de potes). À surveiller sur les prochaines parties.
 
 **Doutes ouverts (Claude) :**
 - ~~Bulles d'avertissement : spirale 3 fois sur 3~~ → réglé : désactivées par défaut (test du 2026-12-31).
