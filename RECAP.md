@@ -82,6 +82,8 @@
 - **Demandé par Enguy :** cartes affichées **en main** (éventail) · on joue en **glisser-déposer** sur la table ou sur un pote qui a une bulle · **petits personnages en pixel art** pour les potes · une vraie **table** dans une ambiance fantasy · l'indice (« a l'air d'aimer l'action ») **seulement quand on touche le pote** · panneau d'info réduit au **nom de l'étape + 4 cases** (cases blanches jusqu'à l'étape en cours).
 - **Fait par Claude :** sprites 16×16 dessinés dans les données (`SPRITES`, une lettre = une couleur, comme une Data Table), rendus en pixel net. Originaux : Pierre (bandeau rouge, barbe), Paul (lunettes, pull bleu à col blanc), Jacques (blond en pétard, sweat violet). Taverne (mur, torches), table en planches, parchemin pour la scène, 2 bougies en pixel art. Un simple toucher **soulève** une carte pour lire son nom en entier.
 - **Retours d'Enguy (« ça a l'air mieux ! ») et ajustements :** parchemin centré (titre, texte, besoins) · potes réduits à des **visages 8×8** (idée d'Enguy) · **balayer la main du doigt** fait passer les cartes devant à la suite (on lit les noms sans relâcher), et **faire monter** la carte soulevée vers la table la joue.
+- **Demandé par Enguy (référence : un visuel de table en bois avec un tissu et des objets, pris comme inspiration d'ambiance, pas copié) :** table épaisse plus détaillée, accessoires posés dessus, **grimoire ouvert** à la place du parchemin avec animation d'écriture, **éclairage qui se traduit dans la couleur des pixels**, et l'idée de **tables évolutives ou à débloquer**.
+- **Fait par Claude :** la table est une image pixel art générée par le code (1 pixel = 4 pixels écran) avec une **passe d'éclairage** : ambiance sombre, bougies qui réchauffent les pixels proches (falloff + trame de Bayer), vacillement léger, runes qui émettent une lueur bleue. **Deux tables au choix dans ⚙️** (`CFG.table`) : **bois et tissu** (planches, veinures, bord épais, chemin de table indigo à liseré orange et franges) ou **pierre et runes** (blocs décalés, runes gravées, certaines lumineuses). Accessoires en pixel art : 2 bougies, crâne, potions rouge et bleue, d20, plume et encrier, chope. **Grimoire** : cuir, coins dorés, pli central, ruban. L'étape et le texte sont sur la page de gauche, les besoins sur celle de droite. Le texte **s'écrit** lettre par lettre et les besoins **apparaissent à l'encre** à chaque nouvelle scène (désactivé si le téléphone demande moins d'animations).
 - **Conséquences (Claude) :** le jeu de **plusieurs cartes d'un coup** disparaît (une carte par glisser). Ça ne change rien au coût (1 ⏳ par carte), mais l'interface des futurs combos sera à repenser. Avec 9 cartes ou plus, les noms sont coupés dans l'éventail : il faut toucher la carte pour lire. Un pote sans bulle refuse la carte.
 
 ### 2026-12-31 (fin de session, V2.4)
@@ -169,6 +171,7 @@
 - Gagner des cartes entre les parties (type deckbuilder).
 - La préparation comme vraie phase (écrire des PNJ, faire une playlist… pour gagner des cartes).
 - Nouveaux potes, réputation, le twist des Grands Anciens, le titre du jeu.
+- **Tables à débloquer** (idée d'Enguy) : la table évolue avec la progression du MJ. Le système est prêt (`CFG.table`, 2 tables aujourd'hui).
 
 ---
 

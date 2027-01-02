@@ -139,6 +139,19 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 .dock .hand .card.dragging{opacity:.25}
 .card.ghost{position:fixed;z-index:99;pointer-events:none;width:74px;height:104px;min-height:0;background:#f3e3bf;color:#2a2235;border:3px solid var(--candle);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;transform:rotate(-4deg) scale(1.1);box-shadow:4px 8px 0 rgba(0,0,0,.35)}
 .card.ghost b{font-size:12px;text-align:center;margin:auto 0}
+.tabletop{padding:0;margin:0 -8px;background:#2a170b;box-shadow:none;border-top:0;display:flow-root}
+.tabletop #tablecv{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.tabletop.hot{filter:brightness(1.2)}
+.book{position:relative;z-index:1;margin:56px 18px 34px;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 10px 16px;min-height:150px;color:#3a2210;text-align:center}
+.book .page{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.book .bstep{font:700 15px "Pixelify Sans";color:#5a2d0c}
+.book .steps{display:flex;gap:3px}.book .steps i{width:12px;height:12px;border:2px solid #3a2210}.book .steps i.on{background:#fff}
+.book .bq{display:block;font:700 13px/1.25 "Pixelify Sans";color:#4a1f08;quotes:none;min-height:3.8em}
+.book .slots{justify-content:center;gap:5px}
+.book .slot{border-color:#7a5530;color:#3a2210;min-width:38px;height:36px;font-size:18px;opacity:1}
+.book .slot.alt{font-size:13px}.book .slot.full{background:rgba(120,190,100,.35);border:2px solid #4f7a32}
+.book .grp{border-color:#7a5530}.book .grp .ou{color:#7a5530}
+.ink{animation:ink .4s both}@keyframes ink{from{opacity:0;transform:scale(.6);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
@@ -160,6 +173,7 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
     <label class="opt"><input type="checkbox" id="freeGroups"> <span><b>Variante : besoins à choisir libres.</b> (🔎🔎 ou ⚔️⚔️) devient deux cases 🔎/⚔️ : tu peux remplir 🔎⚔️.</span></label>
     <label class="opt"><input type="checkbox" id="bubWarn"> <span><b>Variante : bulles = avertissement.</b> Un pote ne prend la parole que quand son fun passe sous 5.</span></label>
     <div class="row" style="padding:4px 0"><b style="font-size:14px">Pioche de secours :</b><select id="emDraw" style="font:inherit;min-height:40px;border-radius:8px;padding:4px 8px"><option value="none">aucune</option><option value="time">1 ⏳ pour 1 carte</option><option value="fun">−1 à chaque pote pour 3 cartes</option></select></div>
+    <div class="row" style="padding:4px 0"><b style="font-size:14px">Table :</b><select id="tableSel" style="font:inherit;min-height:40px;border-radius:8px;padding:4px 8px"><option value="wood">bois et tissu</option><option value="stone">pierre et runes</option></select></div>
     <label class="opt"><input type="checkbox" id="hideTags"> <span><b>Variante : cartes mystère.</b> Les cartes n'affichent que leur nom. Quand un pote prend la parole, sa bulle montre ce qu'il veut.</span></label>
     <label class="opt"><input type="checkbox" id="cheat"> Mode triche : voir les goûts cachés</label>
     </details>
@@ -231,6 +245,8 @@ const CFG = {
   /* Pioche de secours (en plus de la pioche gratuite de fin de scène) : 'none', 'time' = 1 ⏳ pour 1 carte, 'fun' = −1 à chaque pote pour 3 cartes */
   /* BOOLÉEN de test : un tag qui remplit la scène comble AUSSI la bulle d'un pote qui demande ce tag (corrige « la bulle mangée par la scène ») */
   bubbleAlsoOnFill: true,
+  /* Table de jeu (plus tard : tables à débloquer) : 'wood' = bois et tissu, 'stone' = pierre et runes */
+  table: 'wood',
   emergencyDraw: 'fun',
   emergencyTime: {cards: 1, cost: 1},
   emergencyFun: {cards: 3, cost: -1}
@@ -295,6 +311,12 @@ const SPRITES = {
     ".kkkkkk.","khhhhhhk","khhhhssk","kgeggegk","kssssssk","kssmmssk",".kssssk.","..kkkk.."]},
   jacques: {pal: {h:'#f4d35e', s:'#ffdbac'}, rows: [
     "kh.hh.hk","khhhhhhk","khshhshk","kwesswek","kssssssk","kssssmsk",".kssssk.","..kkkk.."]},
+  potionR: {pal: {P:'#d63c4a', c:'#8a5a2b'}, rows: ["..kkk..","..kck..","..kck..",".kPPPk.","kPPwPPk","kPPPPPk","kPPPPPk",".kPPPk.","..kkk.."]},
+  potionB: {pal: {P:'#3c7ad6', c:'#8a5a2b'}, rows: ["..kkk..","..kck..","..kck..",".kPPPk.","kPPwPPk","kPPPPPk","kPPPPPk",".kPPPk.","..kkk.."]},
+  mug: {pal: {b:'#a0683a'}, rows: ["kkkkk..","kwwwk..","kbbbkkk","kbbbk.k","kbbbkkk","kbbbk..","kkkkk.."]},
+  d20: {pal: {}, rows: ["...k...","..kwk..",".kwwwk.","kwwkwwk",".kwwwk.","..kwk..","...k..."]},
+  skull: {pal: {}, rows: [".kkkkk.","kwwwwwk","kwkwkwk","kwwwwwk",".kwkwk.","..kkk.."]},
+  quill: {pal: {B:'#2b2b3a'}, rows: ["....w.","...ww.","...w..","..w...",".w....","kkk...","kBk...","kkk..."]},
   candle: {pal: {}, rows: [
     "...y...","..yoy..","..yoy..","...k...","..kwk..","..kwk..","..kwk..","..kwk..",".kkkkk.","kbbbbbk",".kkkkk."]}
 };
@@ -305,7 +327,7 @@ function sprite(key) {
   c.width = sp.rows[0].length; c.height = sp.rows.length;
   const x = c.getContext('2d');
   sp.rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
-  return SPRITE_CACHE[key] = {url: c.toDataURL(), w: c.width, h: c.height};
+  return SPRITE_CACHE[key] = {url: c.toDataURL(), w: c.width, h: c.height, cv: c};
 }
 const sprImg = (key, scale, cls = '') => { const sp = sprite(key); return `<img class="px-img ${cls}" src="${sp.url}" width="${sp.w * scale}" height="${sp.h * scale}" alt="">`; };
 
@@ -325,6 +347,7 @@ $('bubWarn').checked = CFG.bubbleWarning;
 $('hideTags').checked = CFG.hideCardTags;
 $('bubFill').checked = CFG.bubbleAlsoOnFill;
 $('autoTime').checked = CFG.timeFromNeeds;
+$('tableSel').value = CFG.table;
 $('emDraw').value = CFG.emergencyDraw;
 const EM_TXT = {none: '', time: ' · secours 1⏳/carte', fun: ' · secours −1 fun/3 cartes'};
 const setSum = () => { $('setSum').textContent = `· ⏳ ${$('autoTime').checked ? 'auto (besoins)' : timeSet} · pioche ${$('paidDraw').checked ? 'payante' : 'gratuite'}${$('bubScene').checked ? ' · bulle via scène' : ''}${$('bubFill').checked ? ' · scène écoute' : ''}${$('overrun').checked ? ' · durée idéale' : ''}${$('freeGroups').checked ? ' · besoins libres' : ''}${$('bubWarn').checked ? ' · bulles sous ' + CFG.bubbleBelow : ''}${$('hideTags').checked ? ' · cartes mystère' : ''}${$('paidDraw').checked ? '' : EM_TXT[$('emDraw').value]}`; };
@@ -354,8 +377,8 @@ $('start').onclick = () => {
   const t0 = $('autoTime').checked ? SCENES.reduce((n, st, i) => n + needOf(st.v[variants[i]].need), 0) : timeSet;
   S = {variants, auto: $('autoTime').checked, deck: shuffle([...picked]), hand: [], fresh: [], time: t0, maxTime: t0, spent: 0, sceneIdx: 0, scene: null,
        fun: {pierre: 5, paul: 5, jacques: 5}, out: {}, bub: {}, prevTags: [],
-       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, bubFill: $('bubFill').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
-  drawCards(CFG.startHand); S.fresh = [];
+       known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, table: $('tableSel').value, bubFill: $('bubFill').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
+  drawCards(CFG.startHand); S.fresh = []; TYPE.idx = -1;
   startScene();
   $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
   render(); window.scrollTo(0, 0);
@@ -596,6 +619,103 @@ function slotHtml(i) {
   if (s.by) return `<span class="slot full">${TAGS[s.by]}</span>`;
   return `<span class="slot ${s.allow.length > 1 ? 'alt' : ''}">${s.allow.map(k => TAGS[k]).join('/')}</span>`;
 }
+/* ====== TABLE EN PIXEL ART ======
+   La table est une petite image (1 pixel = 4 pixels écran) dessinée par le code :
+   1) on peint la table, le tissu ou les runes, le grimoire et les accessoires ;
+   2) passe d'éclairage : chaque pixel est assombri (ambiance) puis réchauffé selon sa distance aux bougies
+      (et bleui près des runes lumineuses), avec une trame de Bayer pour garder un rendu pixel. */
+const TS = 4;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .5);
+const PROPS = [['candle', .04], ['skull', .17], ['potionR', .3], ['d20', .52], ['quill', .64], ['potionB', .76], ['mug', .86], ['candle', .95]];
+const RUNES = ['k.k/.k./k.k', 'kkk/k.k/kkk', '.k./kkk/.k.', 'k../kkk/..k', 'kk./.k./.kk'];
+let FLICK = 1;
+function drawTable() {
+  const wrap = $('scene'), cv = $('tablecv'), bk = wrap && wrap.querySelector('.book');
+  if (!cv || !bk) return;
+  const W = Math.ceil(wrap.clientWidth / TS), H = Math.ceil(wrap.clientHeight / TS);
+  if (!W || !H) return;
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), stone = S.table === 'stone';
+  const bx = Math.round(bk.offsetLeft / TS), by = Math.round(bk.offsetTop / TS), bw = Math.round(bk.offsetWidth / TS), bh = Math.round(bk.offsetHeight / TS);
+  const edge = 6, top = H - edge, lights = [];
+  const px = (c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
+  if (!stone) {
+    /* Bois : planches horizontales, veinures, bord épais */
+    for (let y = 0; y < top; y++) for (let X = 0; X < W; X++) {
+      const plank = Math.floor(y / 7), seam = y % 7 === 6, n = hash(X + plank * 31, y);
+      px(seam ? '#4a2a14' : n > .93 ? '#6b3f20' : plank % 2 ? '#8e5a32' : '#84512c', X, y);
+    }
+    px('#a06738', 0, top, W); px('#5e3719', 0, top + 1, W, edge - 1);
+    for (let X = 0; X < W; X += 9) px('#4a2a14', X, top + 1, 1, edge - 1);
+    /* Tissu : chemin de table sous le grimoire, avec bordure et franges */
+    const cx0 = bx + 4, cw = bw - 8;
+    px('#2f2a55', cx0, 0, cw, H - 1); px('#3b3566', cx0 + 1, 0, cw - 2, H - 1);
+    px('#d08a3a', cx0 + 2, 0, 1, H - 1); px('#d08a3a', cx0 + cw - 3, 0, 1, H - 1);
+    for (let X = cx0 + 1; X < cx0 + cw - 1; X += 2) px('#2f2a55', X, H - 1);
+  } else {
+    /* Pierre : blocs décalés, joints, runes gravées (certaines brillent) */
+    for (let y = 0; y < top; y++) for (let X = 0; X < W; X++) {
+      const row = Math.floor(y / 8), off = row % 2 ? 6 : 0, joint = y % 8 === 7 || (X + off) % 12 === 11, n = hash(X, y);
+      px(joint ? '#3f424a' : n > .9 ? '#585c66' : n < .08 ? '#7a7e88' : (Math.floor((X + off) / 12) + row) % 2 ? '#6b6f7a' : '#646873', X, y);
+    }
+    px('#8a8e98', 0, top, W); px('#4a4d55', 0, top + 1, W, edge - 1);
+    const spots = [[3, 18], [W - 7, 18], [3, top - 10], [W - 7, top - 10], [3, (top + 18) / 2 | 0], [W - 7, (top + 18) / 2 | 0]];
+    spots.forEach(([rx, ry], i) => {
+      const glow = i % 2 === 0, rows = RUNES[i % RUNES.length].split('/');
+      rows.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'k') px(glow ? '#5fe3ff' : '#3f424a', rx + xx, ry + yy); }));
+      if (glow) lights.push({x: rx + 1, y: ry + 1, r: 11, i: .7, c: [95, 227, 255]});
+    });
+  }
+  /* Grimoire : ombre, couverture en cuir, coins dorés, pages, pli central, ruban */
+  px('rgba(0,0,0,.35)', bx + 1, by + 2, bw, bh);
+  px('#5a2d0c', bx - 1, by - 1, bw + 2, bh + 2);
+  px('#f3e3bf', bx + 1, by + 1, bw - 2, bh - 3);
+  const mid = bx + (bw >> 1);
+  px('#d9c49a', mid - 1, by + 1, 2, bh - 3); px('#e8d6ac', mid - 2, by + 1, 1, bh - 3); px('#e8d6ac', mid + 1, by + 1, 1, bh - 3);
+  px('#cdb88c', bx + 1, by + bh - 3, bw - 2, 1);
+  [[bx - 1, by - 1], [bx + bw - 2, by - 1], [bx - 1, by + bh - 1], [bx + bw - 2, by + bh - 1]].forEach(([X, Y]) => px('#e0b040', X, Y, 2, 2));
+  px('#b83a2e', mid - 1, by + bh, 2, 4); px('#b83a2e', mid - 2, by + bh + 4, 1, 1); px('#b83a2e', mid + 1, by + bh + 4, 1, 1);
+  /* Accessoires posés au-dessus du grimoire */
+  PROPS.forEach(([k, f]) => {
+    const sp = sprite(k), X = Math.round(f * (W - sp.w)), Y = by - 2 - sp.h;
+    x.drawImage(sp.cv, X, Y);
+    if (k === 'candle') lights.push({x: X + 3, y: Y + 1, r: 42, i: 1.25, c: [255, 170, 80]});
+  });
+  /* Passe d'éclairage */
+  const img = x.getImageData(0, 0, W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
+    const o = (y * W + X) * 4; if (!d[o + 3]) continue;
+    const inBook = X >= bx && X < bx + bw && y >= by && y < by + bh;
+    let L = 0, lr = 0, lg = 0, lb = 0;
+    for (const l of lights) {
+      const dist = Math.hypot(X - l.x, y - l.y), f = Math.max(0, 1 - dist / l.r), v = f * f * l.i * (l.c[0] === 255 ? FLICK : 1);
+      L += v; lr += v * l.c[0]; lg += v * l.c[1]; lb += v * l.c[2];
+    }
+    L += BAYER[(y & 3) * 4 + (X & 3)] * .12;
+    const amb = inBook ? .84 : .48, k = inBook ? Math.min(1.08, amb + Math.max(0, L) * .3) : Math.min(1.35, amb + Math.max(0, L) * .8), t = L > 0 ? (inBook ? .05 : .16) : 0;
+    d[o] = Math.min(255, d[o] * k + lr * t); d[o + 1] = Math.min(255, d[o + 1] * k + lg * t); d[o + 2] = Math.min(255, d[o + 2] * k + lb * t);
+    for (let c = 0; c < 3; c++) d[o + c] = Math.round(d[o + c] / 6) * 6;
+  }
+  x.putImageData(img, 0, 0);
+}
+/* Les bougies vacillent : on redessine la table doucement */
+if (!reduceMotion) setInterval(() => { if (S && !S.done && !document.hidden && $('tablecv')) { FLICK = .85 + Math.random() * .3; drawTable(); } }, 220);
+
+/* Animation d'écriture du grimoire à chaque nouvelle scène */
+let TYPE = {idx: -1, timer: null};
+function animateScene() {
+  if (TYPE.idx === S.sceneIdx || reduceMotion) return;
+  TYPE.idx = S.sceneIdx;
+  const q = $('scene').querySelector('.bq'), full = q.textContent;
+  q.textContent = ''; let i = 0;
+  $('scene').querySelectorAll('.book .slot, .book .grp').forEach((el, k) => { el.classList.add('ink'); el.style.animationDelay = (full.length * .012 + k * .12) + 's'; });
+  $('scene').querySelector('.bstep').classList.add('ink');
+  clearInterval(TYPE.timer);
+  TYPE.timer = setInterval(() => { const qq = $('scene').querySelector('.bq'); if (!qq) return clearInterval(TYPE.timer); i += 2; qq.textContent = full.slice(0, i); if (i >= full.length) clearInterval(TYPE.timer); }, 24);
+}
+
 /* Main en éventail : position et rotation de chaque carte, selon le nombre de cartes et la carte soulevée */
 let HAND = {x0: 0, step: 0, cw: 74, n: 0};
 function layoutHand() {
@@ -628,13 +748,15 @@ function render() {
       <div class="val">${S.out[p.id] ? 'a décroché' : v + ' / 10'}</div></div>`;
   }).join('');
   const sc = S.scene;
-  $('scene').innerHTML = `${sprImg('candle', 3, 'candle l')}${sprImg('candle', 3, 'candle r')}<div class="parch"><div class="prog"><b>${sc.step}</b><span class="steps">${SCENES.map((_, i) => `<i class="${i <= S.sceneIdx ? 'on' : ''}"></i>`).join('')}</span></div><q>« ${sc.q} »</q>
-    <div class="slots">${sc.els.map(el => {
+  $('scene').innerHTML = `<canvas id="tablecv" class="px-img"></canvas><div class="book">
+    <div class="page"><b class="bstep">${sc.step}</b><span class="steps">${SCENES.map((_, i) => `<i class="${i <= S.sceneIdx ? 'on' : ''}"></i>`).join('')}</span><q class="bq">« ${sc.q} »</q></div>
+    <div class="page"><div class="slots">${sc.els.map(el => {
       if (el.s !== undefined) return slotHtml(el.s);
       const g = sc.groups[el.g];
       if (g.chosen !== null) return g.opts[g.chosen].map(slotHtml).join('');
       return `<span class="grp">${g.opts.map(o => o.map(slotHtml).join('')).join('<span class="ou">ou</span>')}</span>`;
-    }).join('')}</div></div>`;
+    }).join('')}</div></div></div>`;
+  drawTable(); animateScene();
   $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}"><b>${CARDS[ci].n}</b>${S.hide ? '' : `<span class="tg">${tagsTxt(CARDS[ci].t)}</span>`}</div>`).join('')
     || '<p class="small" style="text-align:center;padding-top:40px">Plus de cartes en main.</p>';
   layoutHand();
