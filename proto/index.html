@@ -102,11 +102,46 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--panel);border-radius:10
 label.opt{display:flex;gap:8px;align-items:flex-start;font-size:14px;min-height:36px;padding:4px 0}
 label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 .end{font:700 22px "Pixelify Sans"}
+/* ====== V2.4 UI : taverne, table, main en éventail ====== */
+.px-img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.tavern{position:relative;border-radius:16px;padding:10px 8px 0;overflow:hidden;
+  background:radial-gradient(circle at 8% 18%,rgba(255,170,70,.35),transparent 28%),radial-gradient(circle at 92% 18%,rgba(255,170,70,.35),transparent 28%),
+  repeating-linear-gradient(0deg,#2b2340 0 22px,#251e38 22px 24px),#2b2340;box-shadow:0 0 0 4px #3d2412}
+.tavern::before,.tavern::after{content:"";position:absolute;top:10px;width:8px;height:22px;background:#6b4423;box-shadow:0 -10px 0 2px #ffb347,0 -14px 8px 6px rgba(255,160,60,.45)}
+.tavern::before{left:6%}.tavern::after{right:6%}
+.potes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;position:relative;z-index:2}
+.pote{text-align:center;position:relative;cursor:pointer;border-radius:12px;padding-top:2px;transition:background .15s}
+.pote .spr{margin:0 auto 2px;position:relative;z-index:1}
+.tavern .name{color:#efeaff}.tavern .val{color:#cfc8f5}
+.pote.out .spr{filter:grayscale(1) brightness(.7)}
+.pote.hot{background:rgba(255,179,71,.25);outline:3px dashed var(--candle);outline-offset:-3px}
+.pote .tip{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:6;background:#f3e3bf;color:#3a2a18;border:3px solid #3d2412;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.25;width:130px;box-shadow:3px 3px 0 #1b1022}
+.bubble{min-height:50px;font-size:12px}
+.tabletop{position:relative;z-index:1;margin:0 -8px;padding:22px 12px 14px;border-top:4px solid #3d2412;
+  background:repeating-linear-gradient(90deg,#8a5530 0 44px,#7a4a28 44px 46px);box-shadow:inset 0 6px 0 #a06738,inset 0 -8px 0 #5e3719;transition:filter .15s}
+.tabletop.hot{filter:brightness(1.25) saturate(1.2);outline:3px dashed var(--candle);outline-offset:-6px}
+.tabletop .candle{position:absolute;bottom:10px}.tabletop .candle.l{left:6px}.tabletop .candle.r{right:6px}
+.parch{background:#f3e3bf;color:#3a2a18;border-radius:6px;padding:10px 12px;margin:0 22px;box-shadow:3px 3px 0 #5e3719}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.prog b{font:700 16px "Pixelify Sans"}
+.steps{display:flex;gap:4px}.steps i{width:16px;height:16px;border:2px solid #3a2a18;background:transparent}.steps i.on{background:#fff}
+.parch q{display:block;font:700 15px/1.25 "Pixelify Sans";color:#5a2d0c;margin:2px 0 8px;quotes:none}
+.parch .slot{border-color:#8a6a45;opacity:1;color:#3a2a18}.parch .slot.full{background:#cfe8c0;border-color:#4f8a3a}
+.parch .grp{border-color:#8a6a45}.parch .grp .ou{color:#7a5a35}
+.dock .hand{position:relative;height:150px;margin:0 0 6px;display:block}
+.dock .hand .card{position:absolute;bottom:22px;width:74px;height:104px;min-height:0;padding:8px 6px;transform-origin:50% 120%;
+  background:#f3e3bf;border:3px solid #3d2412;box-shadow:2px 3px 0 #1b1022;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.dock .hand .card b{font-size:12px;line-height:1.15;text-align:left;margin:0}
+.dock .hand .card.lift{box-shadow:0 0 0 3px var(--candle),2px 3px 0 #1b1022}
+.dock .hand .card.new{box-shadow:0 0 0 3px var(--good),2px 3px 0 #1b1022}
+.dock .hand .card.dragging{opacity:.25}
+.card.ghost{position:fixed;z-index:99;pointer-events:none;width:74px;height:104px;min-height:0;background:#f3e3bf;color:#2a2235;border:3px solid var(--candle);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;transform:rotate(-4deg) scale(1.1);box-shadow:4px 8px 0 rgba(0,0,0,.35)}
+.card.ghost b{font-size:12px;text-align:center;margin:auto 0}
 </style>
 </head>
 <body>
 <main>
-  <h1>Séance de JDR · V2.3</h1>
+  <h1>Séance de JDR · V2.4</h1>
   <p class="sub">Cartes multi-tags, besoins alternatifs, pioche. Fais avancer l'histoire sans perdre ta table.</p>
 
   <section id="prep">
@@ -132,14 +167,14 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 
   <section id="game" class="hide">
     <div class="timebar"><span class="time" id="time"></span><div class="hour" id="hour"></div></div>
-    <div class="table">
+    <div class="tavern">
       <div class="potes" id="potes"></div>
-      <div class="scene" id="scene"></div>
+      <div class="tabletop" id="scene" data-drop="scene"></div>
     </div>
     <div class="panel res hide" id="res"></div>
-    <div class="hand" id="hand"></div>
+    <div class="panel hide" id="action"></div>
     <div class="dock">
-      <div class="panel hide" id="action"></div>
+      <div class="hand" id="hand"></div>
       <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><button class="ghost hide" id="emBtn"></button><span class="small" id="cardsLeft"></span></div>
     </div>
     <h2 style="margin-top:16px">Journal du MJ</h2>
@@ -248,6 +283,35 @@ const SCENES = [
     {q:"Votre aventure vous mène à la porte d'un donjon", need:['A/D','A/D',['DD','ME']]},
     {q:"Un gouffre s'ouvre sous vos pieds : vous voilà dans une salle bien mystérieuse", need:['A/D','A/D',['MM','DE']]}]}
 ];
+
+/* Sprites pixel art des potes et des accessoires (16 px de large). Une lettre = une couleur de la palette. '.' = transparent. */
+const PAL = {k:'#1b1022', s:'#f1c27d', e:'#1b1022', m:'#8a3a2a', w:'#ffffff', y:'#ffd34d', o:'#ff8c2e', b:'#b08850'};
+const SPRITES = {
+  pierre: {pal: {h:'#6b3e1f', b:'#6b3e1f', R:'#d64545', c:'#b83a2e'}, rows: [
+    "................","....kkkkkkkk....","...khhhhhhhhk...","..khhhhhhhhhhk..","..kRRRRRRRRRRk..","..khsssssssshk..",
+    "..kssessssessk..","..kssssssssssk..","..kbssssssssbk..","..kbbbsmmsbbbk..","...kbbbbbbbbk...","....kbbbbbbk....",
+    "..kcccksskccck..",".kcccccccccccck.","kcccccccccccccck","kcccccccccccccck"]},
+  paul: {pal: {h:'#2b2b3a', g:'#1b1022', s:'#e0ac69', c:'#3d6fb6'}, rows: [
+    "................",".....kkkkkk.....","...kkhhhhhhkk...","..khhhhhhhhhhk..","..khhhhhhhsssk..","..khsssssssssk..",
+    "..ksgegsgegssk..","..kssssssssssk..","..kssssssssssk..","...ksssmmsssk...","....kssssssk....",".....kssssk.....",
+    "..kcccwwwwccck..",".kccccwwwwcccck.","kcccccccccccccck","kcccccccccccccck"]},
+  jacques: {pal: {h:'#f4d35e', s:'#ffdbac', c:'#8e5bd6', C:'#6a3fb0'}, rows: [
+    "....k..k..k.....","...khkkhkkhk....","..khhhhhhhhhk...","..khhhhhhhhhhk..","..khhshhhshhhk..","..khsssssssshk..",
+    "..kswesssswesk..","..kssssssssssk..","..kssssssssssk..","...kssssmsssk...","....kssssssk....","..kCCksssskCCk..",
+    ".kCccckkkkcccCk.",".kcccccccccccck.","kcccccwwccccccck","kcccccwwccccccck"]},
+  candle: {pal: {}, rows: [
+    "...y...","..yoy..","..yoy..","...k...","..kwk..","..kwk..","..kwk..","..kwk..",".kkkkk.","kbbbbbk",".kkkkk."]}
+};
+const SPRITE_CACHE = {};
+function sprite(key) {
+  if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
+  const sp = SPRITES[key], pal = {...PAL, ...sp.pal}, c = document.createElement('canvas');
+  c.width = sp.rows[0].length; c.height = sp.rows.length;
+  const x = c.getContext('2d');
+  sp.rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
+  return SPRITE_CACHE[key] = {url: c.toDataURL(), w: c.width, h: c.height};
+}
+const sprImg = (key, scale, cls = '') => { const sp = sprite(key); return `<img class="px-img ${cls}" src="${sp.url}" width="${sp.w * scale}" height="${sp.h * scale}" alt="">`; };
 
 /* ====== OUTILS ====== */
 const $ = id => document.getElementById(id);
@@ -544,26 +608,29 @@ function render() {
   const d = S.deltas || {};
   $('potes').innerHTML = POTES.map(p => {
     const v = S.fun[p.id], b = S.bub[p.id], cls = v >= 8 ? 'hi' : v <= 2 ? 'lo' : 'on', dv = d[p.id];
-    return `<div class="pote ${S.out[p.id] ? 'out' : ''}">
+    return `<div class="pote ${S.out[p.id] ? 'out' : ''}" data-drop="${p.id}" data-p="${p.id}">
       ${dv ? `<span class="delta ${dv > 0 ? 'p' : 'm'}">${sign(dv)}</span>` : ''}
       <div class="bubble ${b ? 'live' : 'empty'}">${b ? `💬 « ${b.txt} »${S.hide ? `<span class="need">${TAGS[b.t]}</span>` : ''}<span class="pat">patience : ${CFG.patience - b.age}</span>` : '…'}</div>
-      <div class="ava" style="background:${p.color}">${p.name[0]}</div>
-      <div class="name">${p.name}</div><div class="hint">${p.hint}</div>
-      ${S.cheat ? `<div class="hint">${ORDER.map(k => TAGS[k] + p.g[k]).join(' ')}</div>` : ''}
+      ${sprImg(p.id, 4, 'spr')}
+      <div class="name">${p.name}</div>
+      ${S.hint === p.id ? `<div class="tip"><b>${p.name}</b> : ${p.hint}${S.cheat ? `<br>${ORDER.map(k => TAGS[k] + p.g[k]).join(' ')}` : ''}</div>` : ''}
       <div class="gauge">${Array.from({length: 10}, (_, i) => `<i class="${i < v ? cls : ''}"></i>`).join('')}</div>
       <div class="val">${S.out[p.id] ? 'a décroché' : v + ' / 10'}</div></div>`;
   }).join('');
   const sc = S.scene;
-  $('scene').innerHTML = `<div class="k">Scène ${S.sceneIdx + 1} / ${SCENES.length} · ${sc.step} · ${filledCount()}/${needCount()}${S.overrun ? ` · <span class="dur ${sc.spent > ideal() ? 'over' : ''}">durée ${sc.spent}/${ideal()} ⏳${sc.spent > ideal() ? ' : ça traîne !' : sc.spent === ideal() ? ' ⚠️ temps idéal atteint' : ''}</span>` : ''}</div><q>« ${sc.q} »</q>
+  $('scene').innerHTML = `${sprImg('candle', 3, 'candle l')}${sprImg('candle', 3, 'candle r')}<div class="parch"><div class="prog"><b>${sc.step}</b><span class="steps">${SCENES.map((_, i) => `<i class="${i <= S.sceneIdx ? 'on' : ''}"></i>`).join('')}</span></div><q>« ${sc.q} »</q>
     <div class="slots">${sc.els.map(el => {
       if (el.s !== undefined) return slotHtml(el.s);
       const g = sc.groups[el.g];
       if (g.chosen !== null) return g.opts[g.chosen].map(slotHtml).join('');
       return `<span class="grp">${g.opts.map(o => o.map(slotHtml).join('')).join('<span class="ou">ou</span>')}</span>`;
-    }).join('')}</div>`;
-  $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.sel.includes(ci) ? 'sel' : ''} ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}" tabindex="0">${S.sel.includes(ci) ? `<span class="ord">${S.sel.indexOf(ci) + 1}</span>` : ''}<b>${CARDS[ci].n}</b>${S.hide ? '' : `<span class="tg">${tagsTxt(CARDS[ci].t)}</span>`}</div>`).join('')
-    || '<p class="small">Plus de cartes en main.</p>';
-  $('cardsLeft').textContent = S.done ? '' : `${S.hand.length} en main · ${S.deck.length} dans le deck`;
+    }).join('')}</div></div>`;
+  /* Main en éventail : position et rotation calculées selon le nombre de cartes */
+  const n = S.hand.length, W = Math.max(240, $('hand').clientWidth || 340), cw = 74, pad = 14, step = n > 1 ? Math.min(cw * .8, (W - cw - 2 * pad) / (n - 1)) : 0, x0 = (W - (cw + step * (n - 1))) / 2, mid = (n - 1) / 2, rot = n > 6 ? 3 : 5;
+  $('hand').innerHTML = S.done ? '' : S.hand.map((ci, i) => { const lift = S.lift === ci;
+    return `<div class="card ${lift ? 'lift' : ''} ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}" style="left:${x0 + i * step}px;z-index:${lift ? 50 : i};transform:translateY(${((i - mid) ** 2) * 1.2 - (lift ? 34 : 0)}px) rotate(${lift ? 0 : (i - mid) * rot}deg)"><b>${CARDS[ci].n}</b>${S.hide ? '' : `<span class="tg">${tagsTxt(CARDS[ci].t)}</span>`}</div>`; }).join('')
+    || '<p class="small" style="text-align:center;padding-top:40px">Plus de cartes en main.</p>';
+  $('cardsLeft').textContent = S.done ? '' : `Glisse une carte sur la table ou sur un pote qui parle · ${S.hand.length} en main · ${S.deck.length} dans le deck`;
   $('next').disabled = S.done;
   $('next').textContent = S.sceneIdx === SCENES.length - 1 ? 'Terminer la séance' : 'Scène suivante';
   $('draw').classList.toggle('hide', !S.paid || S.done);
@@ -577,6 +644,7 @@ function render() {
 
 function renderAction() {
   const a = $('action');
+  a.classList.add('hide'); return; /* V2.4 : remplacé par le glisser-déposer */
   if (!S.sel.length || S.done) { a.classList.add('hide'); return; }
   a.classList.remove('hide');
   if (S.sel.length > 1) {
@@ -598,12 +666,43 @@ function renderAction() {
     </div>`;
 }
 
-$('hand').addEventListener('click', e => {
-  const el = e.target.closest('.card'); if (!el) return;
-  const ci = +el.dataset.c;
-  S.sel = S.sel.includes(ci) ? S.sel.filter(x => x !== ci) : [...S.sel, ci];
-  render();
+/* Glisser-déposer : on attrape une carte, on la lâche sur la table (scène) ou sur un pote qui a une bulle. Un simple toucher soulève la carte. */
+let drag = null;
+const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-drop]'); };
+$('hand').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.card'); if (!el || !S || S.done) return;
+  drag = {ci: +el.dataset.c, el, x0: e.clientX, y0: e.clientY, on: false, ghost: null, hot: null};
+  el.setPointerCapture(e.pointerId);
 });
+$('hand').addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) {
+    drag.on = true;
+    const g = document.createElement('div'); g.className = 'card ghost'; g.innerHTML = drag.el.innerHTML;
+    document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('dragging');
+  }
+  if (!drag.on) return;
+  drag.ghost.style.left = (e.clientX - 37) + 'px'; drag.ghost.style.top = (e.clientY - 80) + 'px';
+  const t = dropAt(e.clientX, e.clientY);
+  if (t !== drag.hot) { if (drag.hot) drag.hot.classList.remove('hot'); drag.hot = t; if (t) t.classList.add('hot'); }
+});
+const cancelDrag = () => { if (!drag) return; if (drag.ghost) drag.ghost.remove(); if (drag.hot) drag.hot.classList.remove('hot'); drag = null; };
+$('hand').addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag;
+  if (!d.on) { drag = null; S.lift = S.lift === d.ci ? null : d.ci; render(); return; }
+  const t = dropAt(e.clientX, e.clientY); cancelDrag();
+  if (!t) { render(); return; }
+  const target = t.dataset.drop;
+  if (target !== 'scene' && (!S.bub[target] || S.out[target])) {
+    S.deltas = {}; showRes([`${POTES.find(p => p.id === target).name} n'a rien demandé pour l'instant : joue plutôt sur la table.`]); render(); return;
+  }
+  S.lift = null; S.sel = [d.ci]; play(target);
+});
+$('hand').addEventListener('pointercancel', () => { cancelDrag(); render(); });
+/* Toucher un pote : affiche ce qu'on sait de lui */
+$('potes').addEventListener('click', e => { const el = e.target.closest('.pote'); if (!el) return; S.hint = S.hint === el.dataset.p ? null : el.dataset.p; render(); });
+window.addEventListener('resize', () => { if (S && !S.done) render(); });
 $('action').addEventListener('click', e => {
   const g = e.target.closest('button[data-target]');
   if (!g) return;
