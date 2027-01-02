@@ -46,8 +46,8 @@
 **Séance :** 4 étapes (intro, déclencheur, péripétie, climax), chacune tirée au hasard entre une variante A et une variante B.
 
 **Chaque carte jouée = −1 ⏳.** Au choix :
-- **Sur la scène** (une carte ou plusieurs d'affilée, dans l'ordre choisi) : la carte joue **tous** ses tags. Chaque tag remplit un besoin s'il le peut. Pour chaque tag, les 3 potes réagissent (goûts + traits).
-- **Sur un pote qui a une bulle :** +2 si un des tags correspond, sinon 0.
+- **Sur la scène** (on glisse la carte sur la table ; depuis le 2027-01-02, une carte à la fois) : la carte joue **tous** ses tags. Chaque tag remplit un besoin s'il le peut. Pour chaque tag, les 3 potes réagissent (goûts + traits).
+- **Sur un pote qui a une bulle** (on glisse la carte sur lui) : +2 si un des tags correspond, sinon 0. Un pote sans bulle refuse la carte.
 - **Scène suivante** (gratuit) : jugement, puis on pioche 2 cartes.
 - **Pioche de secours** (`emergencyDraw`, idée d'Enguy, à tester) : bouton « 📝 Fouiller mes notes ». Version `fun` (par défaut) : 3 cartes pour −1 à chaque pote, sans temps. Version `time` : 1 carte pour 1 ⏳. Choix dans ⚙️.
 
@@ -182,8 +182,8 @@
 
 ## 8. Prochaine session
 
-1. **Vérifier qu'on joue la bonne version** (cache du navigateur) : dans ⚙️, il faut voir « la scène écoute aussi les potes » et « Sablier = total des besoins ».
-2. **Tester la V2.4 telle quelle** : la correction des bulles et le sablier à 14 n'ont pas encore été joués.
-3. **La pioche de secours est prise au début de partie** (2 fois sur 2) : usage voulu (« préparer ») ou faille ? À sentir.
-4. Les bulles tirées au hasard peuvent oublier un pote (Pierre, puis Jacques, jamais servis sur une partie). À surveiller.
-5. Plus tard : des scénarios de longueurs différentes, pour que le sablier = besoins prenne tout son sens. Attention au garde-fou scope (backlog).
+1. **Tester la nouvelle interface** (glisser-déposer, éventail, sprites, indices au toucher) : est-ce que c'est agréable au doigt, est-ce que les noms coupés gênent, est-ce que la table donne envie ?
+2. **Choisir la suite :** du contenu pour la séance (scènes, cartes, un 4ᵉ pote), des scénarios de longueurs différentes, ou le méta (backlog, à lancer seulement si Enguy insiste). Reco de Claude : contenu d'abord.
+3. La partie V2.4 n°1 était peut-être **trop facile** (5 ⏳ restants, 4/4 scènes). À confirmer sur d'autres parties.
+4. La pioche de secours est prise en début de partie (3 fois sur 3) : l'assumer comme « le MJ relit ses notes » ?
+5. Les bulles tirées au hasard peuvent oublier un pote. À surveiller.
