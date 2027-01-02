@@ -81,6 +81,7 @@
 ### 2027-01-02 (UX/UI)
 - **Demandé par Enguy :** cartes affichées **en main** (éventail) · on joue en **glisser-déposer** sur la table ou sur un pote qui a une bulle · **petits personnages en pixel art** pour les potes · une vraie **table** dans une ambiance fantasy · l'indice (« a l'air d'aimer l'action ») **seulement quand on touche le pote** · panneau d'info réduit au **nom de l'étape + 4 cases** (cases blanches jusqu'à l'étape en cours).
 - **Fait par Claude :** sprites 16×16 dessinés dans les données (`SPRITES`, une lettre = une couleur, comme une Data Table), rendus en pixel net. Originaux : Pierre (bandeau rouge, barbe), Paul (lunettes, pull bleu à col blanc), Jacques (blond en pétard, sweat violet). Taverne (mur, torches), table en planches, parchemin pour la scène, 2 bougies en pixel art. Un simple toucher **soulève** une carte pour lire son nom en entier.
+- **Retours d'Enguy (« ça a l'air mieux ! ») et ajustements :** parchemin centré (titre, texte, besoins) · potes réduits à des **visages 8×8** (idée d'Enguy) · **balayer la main du doigt** fait passer les cartes devant à la suite (on lit les noms sans relâcher), et **faire monter** la carte soulevée vers la table la joue.
 - **Conséquences (Claude) :** le jeu de **plusieurs cartes d'un coup** disparaît (une carte par glisser). Ça ne change rien au coût (1 ⏳ par carte), mais l'interface des futurs combos sera à repenser. Avec 9 cartes ou plus, les noms sont coupés dans l'éventail : il faut toucher la carte pour lire. Un pote sans bulle refuse la carte.
 
 ### 2026-12-31 (fin de session, V2.4)
