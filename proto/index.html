@@ -152,6 +152,39 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 .book .slot.alt{font-size:13px}.book .slot.full{background:rgba(120,190,100,.35);border:2px solid #4f7a32}
 .book .grp{border-color:#7a5530}.book .grp .ou{color:#7a5530}
 .ink{animation:ink .4s both}@keyframes ink{from{opacity:0;transform:scale(.6);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+/* ====== V2.5 : scène unique (croquis d'Enguy) ====== */
+.stage{position:relative;width:100%;max-width:384px;margin:0 auto;aspect-ratio:96/106;border-radius:10px;box-shadow:0 0 0 4px #2a170b}
+.stage #tablecv{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+.pz{position:absolute;top:0;cursor:pointer;border-radius:10px}
+.pz.hot{outline:3px dashed var(--candle);outline-offset:-3px;background:rgba(255,179,71,.15)}
+.pz .pstack{position:absolute;left:-6px;right:-6px;bottom:50%;display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:2px}
+.pz .bubble{min-height:0;font-size:11px;padding:4px 6px;margin:0 0 4px;width:100%}
+.pz .plate{background:rgba(20,14,32,.75);border:2px solid #3d2412;border-radius:6px;padding:1px 5px 3px;width:88%;text-align:center;line-height:1.1}
+.pz .plate .name{font:700 11px "Pixelify Sans";color:#efeaff}.pz .plate .val{font:700 10px "Pixelify Sans";color:#cfc8f5}
+.pz .plate .gauge{margin-top:2px;gap:1px}.pz .plate .gauge i{height:5px}
+.pz .delta{bottom:auto;top:52%;right:auto;left:50%;margin:0;transform:translateX(-50%)}
+.pz .tip{top:100%}
+.pz.out .plate{opacity:.6}
+.tablezone{position:absolute;left:0;right:0;bottom:0;top:43.4%;border-radius:0 0 10px 10px}
+.tablezone.hot{outline:3px dashed var(--candle);outline-offset:-4px;background:rgba(255,179,71,.08)}
+.stage .book{position:absolute;margin:0;padding:6px 8px 10px;gap:14px;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+.stage .book .page{gap:3px}
+.stage .book .bstep{font-size:12px}.stage .book .steps i{width:9px;height:9px}
+.stage .book .slots{gap:3px;margin-top:2px}
+.stage .book .slot{min-width:26px;height:26px;font-size:14px;padding:0 3px}.stage .book .slot.alt{font-size:10px}
+.stage .book .grp{padding:2px 3px;gap:3px}
+.stage .book .bq{font:700 11px/1.3 "Pixelify Sans";text-transform:uppercase;letter-spacing:.3px;min-height:0;margin:0}
+.time .hg{display:inline-block;vertical-align:-6px}
+.hour i{border:1px solid #3d2412;height:12px}
+body.ingame main>h1,body.ingame main>.sub{display:none}
+body.ingame main{padding-top:4px}
+#bar{flex-wrap:nowrap;gap:6px}#bar button{flex:1;min-height:40px;padding:6px 8px;font-size:14px;white-space:nowrap}
+#bar .small{display:none}
+#cardsLeft{display:block;text-align:center;font-size:12px;margin-top:2px}
+.dock .hand{height:138px;margin:0}
+.pz .bubble{font-size:10.5px;line-height:1.2}.pz .bubble .bl{display:flex;justify-content:center;align-items:center;gap:6px}
+.pz .bubble .need{font-size:14px}
+.stage{margin-top:34px}
 </style>
 </head>
 <body>
@@ -183,16 +216,17 @@ label.opt input{width:20px;height:20px;flex:none;margin-top:2px}
 
   <section id="game" class="hide">
     <div class="timebar"><span class="time" id="time"></span><div class="hour" id="hour"></div></div>
-    <div class="tavern">
-      <div class="potes" id="potes"></div>
-      <div class="tabletop" id="scene" data-drop="scene"></div>
+    <div class="stage" id="stage">
+      <canvas id="tablecv" class="px-img" width="96" height="106"></canvas>
+      <div id="potes"></div>
+      <div class="tablezone" id="scene" data-drop="scene"></div>
     </div>
-    <div class="panel res hide" id="res"></div>
     <div class="panel hide" id="action"></div>
     <div class="dock">
       <div class="hand" id="hand"></div>
-      <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><button class="ghost hide" id="emBtn"></button><span class="small" id="cardsLeft"></span></div>
+      <div class="row" id="bar"><button class="ghost" id="next">Scène suivante</button><button class="ghost hide" id="draw"></button><button class="ghost hide" id="emBtn"></button></div><span class="small" id="cardsLeft"></span>
     </div>
+    <div class="panel res hide" id="res"></div>
     <h2 style="margin-top:16px">Journal du MJ</h2>
     <p class="small">Ce que tu as découvert des goûts de tes potes (quand tu joues sur la scène).</p>
     <div class="grid" id="journal"></div>
@@ -302,15 +336,15 @@ const SCENES = [
     {q:"Un gouffre s'ouvre sous vos pieds : vous voilà dans une salle bien mystérieuse", need:['A/D','A/D',['MM','DE']]}]}
 ];
 
-/* Sprites pixel art : visages 8×8 des potes, accessoires. Une lettre = une couleur de la palette. '.' = transparent. */
+/* Sprites pixel art : bustes 22×26 des potes (3 tons de peau, ombres), accessoires. Une lettre = une couleur de la palette. '.' = transparent. */
 const PAL = {k:'#1b1022', s:'#f1c27d', e:'#1b1022', m:'#8a3a2a', w:'#ffffff', y:'#ffd34d', o:'#ff8c2e', b:'#b08850'};
 const SPRITES = {
-  pierre: {pal: {h:'#6b3e1f', b:'#6b3e1f', R:'#d64545'}, rows: [
-    ".khhhhk.","kRRRRRRk","khsssshk","ksessesk","kbssssbk","kbbmmbbk",".kbbbbk.","..kkkk.."]},
-  paul: {pal: {h:'#2b2b3a', g:'#9aa4b8', s:'#e0ac69'}, rows: [
-    ".kkkkkk.","khhhhhhk","khhhhssk","kgeggegk","kssssssk","kssmmssk",".kssssk.","..kkkk.."]},
-  jacques: {pal: {h:'#f4d35e', s:'#ffdbac'}, rows: [
-    "kh.hh.hk","khhhhhhk","khshhshk","kwesswek","kssssssk","kssssmsk",".kssssk.","..kkkk.."]},
+  pierre: {pal: {h:'#6b3e1f', H:'#4a2a14', L:'#8a5530', b:'#6b3e1f', B:'#4a2a14', l:'#f6d09a', s:'#f1c27d', S:'#c99a5a', R:'#d64545', r:'#8f2a2a', c:'#a63a2e', C:'#6e2219', x:'#c85a45'}, rows: ["......kkkkkkkkkk......",".....kHhhhhhhhhHk.....","....kHhhhLhhhhhhHk....","....kRRRRRRRRRRRRk....","....krrrrrrrrrrrrk....","....kHllllllllllSk....","....klllllllllllSk....","....klkkklllkkklSk....","....klwelllllwelSk....","....klllllSllllsSk....","....kbllllSSlllbSk....","....kbbblllllbbbBk....","....kbbbbmmmmbbbBk....","....kbbbbbbbbbbbBk....",".....kbbbbbbbbbBk.....","......kBbbbbbbBk......","........kSSSSk........","....kkkkxccccxkkkk....","..kxxcccccccccccccCk..",".kxcccccccccccccccCCk.","kxccccccCcccccccccCCCk","kxccccccCccccccccCCCCk","kxccccccCccccccccCCCCk","kxccccccCccccccccCCCCk","kccccccCCccccccccCCCCk","kccccccCCccccccccCCCCk"]},
+  paul: {pal: {h:'#3a2a22', H:'#24180f', L:'#5a4030', l:'#eec08a', s:'#e0ac69', S:'#b98450', g:'#c8cfdc', c:'#3d6fb6', C:'#264a80', x:'#5a8fd6'}, rows: ["......kkkkkkkkkk......",".....khhhhhhhhhhk.....","....khhhhhLLhhhhhk....","...khhhhhhkkhhhhhhk...","...khhhllllllllhhhk...","...khhllllllllllShk...","...khlkkllllllkklhk...","...khlggggllggggShk...","...khlgwegllgwegShk...","...khlggggllggggShk...","...khlllllSllllllhk...","...khhllllSSllllShk...","...khhlllmmmmlllShk...","...khhhllllllllShhk...","...khhhhSllllSShhhk...","...khhhhhSSSShhhhhk...","..khhhhhkSSSSkhhhhhk..","..khhhhkxwwwwxkhhhhk..",".khhhhkccwwwwcckhhhhk.",".kHhkxcccccccccccCHhk.","kxxcccccccccccccccCCCk","kxccccccccccccccccCCCk","kxccccccccccccccccCCCk","kxccccccccccccccccCCCk","kxccccccccccccccccCCCk","kxccccccccccccccccCCCk"]},
+  jacques: {pal: {h:'#f4d35e', H:'#c9a53a', L:'#fff0a0', l:'#ffe3c0', s:'#ffdbac', S:'#e0b48a', c:'#8e5bd6', C:'#5e3aa0'}, rows: ["........kkkkk.........",".......kLLhhhk........","......kLhhhhhhk.......",".....kLhhhhhhhhk......",".....khhhhhhhhhHk.....","....kkhhhhhhhhhhHk....","....khhHlllllllhHk....","....khllllllllllSk....","....kllllllllllSSk....","....klkeklllkeklSk....","....kllllllSllllSk....","....kllllllSSlllSk....","....kllmllllllmlSk....","....klllmmmmmmlSSk....",".....kllllllllSSk.....","......kkllllSSkk......","........kSSSSk........","....kkCCCkSSkCCCkk....","..kCCcccckkkkccccCCk..",".kCccccccccccccccccCk.","kCccccccwccccwcccccCCk","kCccccccwccccwcccccCCk","kCcccccccccccccccccCCk","kCcccccccccccccccccCCk","kCcccccccccccccccccCCk","kCcccccccccccccccccCCk"]},
+  hourglass: {pal: {b:'#8a5a2b'}, rows: ["bbbbbbb",".kwwwk.",".kyyyk.","..kyk..","...k...","..kwk..",".kwywk.",".kyyyk.","bbbbbbb"]},
+  torch: {pal: {b:'#8a5a2b'}, rows: ["..y..",".yoy.",".yoy.","kkkkk","kbbbk",".kbk.",".kbk.","kkbkk","k.b.k","..b.."]},
+  bottle: {pal: {P:'#4a9a5a', c:'#8a5a2b'}, rows: [".kk.",".kc.",".kk.","kPPk","kPwk","kPPk","kPPk","kkkk"]},
   potionR: {pal: {P:'#d63c4a', c:'#8a5a2b'}, rows: ["..kkk..","..kck..","..kck..",".kPPPk.","kPPwPPk","kPPPPPk","kPPPPPk",".kPPPk.","..kkk.."]},
   potionB: {pal: {P:'#3c7ad6', c:'#8a5a2b'}, rows: ["..kkk..","..kck..","..kck..",".kPPPk.","kPPwPPk","kPPPPPk","kPPPPPk",".kPPPk.","..kkk.."]},
   mug: {pal: {b:'#a0683a'}, rows: ["kkkkk..","kwwwk..","kbbbkkk","kbbbk.k","kbbbkkk","kbbbk..","kkkkk.."]},
@@ -380,7 +414,7 @@ $('start').onclick = () => {
        known: {}, log: [], sel: [], deltas: null, cheat: $('cheat').checked, paid: $('paidDraw').checked, bubScene: $('bubScene').checked, overrun: $('overrun').checked, freeGroups: $('freeGroups').checked, bubWarn: $('bubWarn').checked, hide: $('hideTags').checked, table: $('tableSel').value, bubFill: $('bubFill').checked, em: $('paidDraw').checked ? 'none' : $('emDraw').value, lastBub: {}, done: false};
   drawCards(CFG.startHand); S.fresh = []; TYPE.idx = -1;
   startScene();
-  $('prep').classList.add('hide'); $('game').classList.remove('hide'); $('res').classList.add('hide');
+  $('prep').classList.add('hide'); $('game').classList.remove('hide'); document.body.classList.add('ingame'); $('res').classList.add('hide');
   render(); window.scrollTo(0, 0);
 };
 
@@ -631,77 +665,103 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v 
 const PROPS = [['candle', .04], ['skull', .17], ['potionR', .3], ['d20', .52], ['quill', .64], ['potionB', .76], ['mug', .86], ['candle', .95]];
 const RUNES = ['k.k/.k./k.k', 'kkk/k.k/kkk', '.k./kkk/.k.', 'k../kkk/..k', 'kk./.k./.kk'];
 let FLICK = 1;
+/* Géométrie de la scène, en pixels de la petite image (96 × 106, affichée en ×4) */
+const STAGE = {W: 96, H: 106, wallH: 46, busts: [18, 48, 78], bustY: 26,
+  tableY: 46, backL: 8, backR: 88, frontY: 92, faceH: 9,
+  book: {x: 12, y: 60, w: 72, h: 30},
+  torches: [27, 64]};
 function drawTable() {
-  const wrap = $('scene'), cv = $('tablecv'), bk = wrap && wrap.querySelector('.book');
-  if (!cv || !bk) return;
-  const W = Math.ceil(wrap.clientWidth / TS), H = Math.ceil(wrap.clientHeight / TS);
-  if (!W || !H) return;
-  cv.width = W; cv.height = H;
-  const x = cv.getContext('2d'), stone = S.table === 'stone';
-  const bx = Math.round(bk.offsetLeft / TS), by = Math.round(bk.offsetTop / TS), bw = Math.round(bk.offsetWidth / TS), bh = Math.round(bk.offsetHeight / TS);
-  const edge = 6, top = H - edge, lights = [];
+  const cv = $('tablecv'); if (!cv || !S) return;
+  const G = STAGE, W = G.W, H = G.H, x = cv.getContext('2d'), stone = S.table === 'stone', lights = [], outRects = [];
   const px = (c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
-  if (!stone) {
-    /* Bois : planches horizontales, veinures, bord épais */
-    for (let y = 0; y < top; y++) for (let X = 0; X < W; X++) {
-      const plank = Math.floor(y / 7), seam = y % 7 === 6, n = hash(X + plank * 31, y);
-      px(seam ? '#4a2a14' : n > .93 ? '#6b3f20' : plank % 2 ? '#8e5a32' : '#84512c', X, y);
+  const spr = (k, X, Y) => x.drawImage(sprite(k).cv, X, Y);
+  x.clearRect(0, 0, W, H);
+  /* 1. Mur de pierre */
+  for (let y = 0; y < G.frontY; y++) for (let X = 0; X < W; X++) {
+    const row = Math.floor(y / 6), off = row % 2 ? 6 : 0, joint = y % 6 === 5 || (X + off) % 12 === 11, n = hash(X, y + 500);
+    px(joint ? '#1c1628' : n > .92 ? '#2f2745' : (Math.floor((X + off) / 12) + row) % 2 ? '#2b2340' : '#272038', X, y);
+  }
+  /* 2. Torches murales */
+  G.torches.forEach(tx => { spr('torch', tx, 4); lights.push({x: tx + 2, y: 5, r: 44, i: 1.1, c: [255, 160, 70], f: 1}); });
+  /* 3. Bustes des potes (le bas sera caché par la table) */
+  POTES.forEach((p, i) => { const X = G.busts[i] - 11; spr(p.id, X, G.bustY); if (S.out[p.id]) outRects.push([X, G.bustY, 22, 26]); });
+  /* 4. Plateau en perspective : u = position en largeur (0..1), v = profondeur (0 au fond, 1 devant) */
+  for (let y = G.tableY; y < G.frontY; y++) {
+    const v = (y - G.tableY) / (G.frontY - G.tableY), xl = G.backL * (1 - v), xr = G.backR + (W - G.backR) * v;
+    for (let X = Math.floor(xl); X <= Math.ceil(xr); X++) {
+      if (X < 0 || X >= W) continue;
+      const u = (X - xl) / (xr - xl);
+      let c;
+      if (u > .36 && u < .64) { /* chemin de table */
+        c = (u < .385 || u > .615) ? '#d08a3a' : (Math.abs(u - .5) < .12 ? '#3b3566' : '#35305e');
+      } else if (!stone) {
+        const pl = Math.floor(u * 9), seam = (u * 9) % 1 < .08, n = hash(Math.floor(u * 90), y);
+        c = seam ? '#4a2a14' : n > .9 ? '#6b3f20' : pl % 2 ? '#8e5a32' : '#84512c';
+      } else {
+        const row = Math.floor(v * 5), col = u * 6 + (row % 2 ? .5 : 0), joint = (v * 5) % 1 < .07 || col % 1 < .05, n = hash(Math.floor(u * 90), y);
+        c = joint ? '#3f424a' : n > .9 ? '#585c66' : n < .07 ? '#7a7e88' : (Math.floor(col) + row) % 2 ? '#6b6f7a' : '#646873';
+      }
+      px(c, X, y);
     }
-    px('#a06738', 0, top, W); px('#5e3719', 0, top + 1, W, edge - 1);
-    for (let X = 0; X < W; X += 9) px('#4a2a14', X, top + 1, 1, edge - 1);
-    /* Tissu : chemin de table sous le grimoire, avec bordure et franges */
-    const cx0 = bx + 4, cw = bw - 8;
-    px('#2f2a55', cx0, 0, cw, H - 1); px('#3b3566', cx0 + 1, 0, cw - 2, H - 1);
-    px('#d08a3a', cx0 + 2, 0, 1, H - 1); px('#d08a3a', cx0 + cw - 3, 0, 1, H - 1);
-    for (let X = cx0 + 1; X < cx0 + cw - 1; X += 2) px('#2f2a55', X, H - 1);
-  } else {
-    /* Pierre : blocs décalés, joints, runes gravées (certaines brillent) */
-    for (let y = 0; y < top; y++) for (let X = 0; X < W; X++) {
-      const row = Math.floor(y / 8), off = row % 2 ? 6 : 0, joint = y % 8 === 7 || (X + off) % 12 === 11, n = hash(X, y);
-      px(joint ? '#3f424a' : n > .9 ? '#585c66' : n < .08 ? '#7a7e88' : (Math.floor((X + off) / 12) + row) % 2 ? '#6b6f7a' : '#646873', X, y);
-    }
-    px('#8a8e98', 0, top, W); px('#4a4d55', 0, top + 1, W, edge - 1);
-    const spots = [[3, 18], [W - 7, 18], [3, top - 10], [W - 7, top - 10], [3, (top + 18) / 2 | 0], [W - 7, (top + 18) / 2 | 0]];
-    spots.forEach(([rx, ry], i) => {
-      const glow = i % 2 === 0, rows = RUNES[i % RUNES.length].split('/');
-      rows.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'k') px(glow ? '#5fe3ff' : '#3f424a', rx + xx, ry + yy); }));
-      if (glow) lights.push({x: rx + 1, y: ry + 1, r: 11, i: .7, c: [95, 227, 255]});
+  }
+  if (stone) { /* runes gravées, deux lumineuses */
+    [[6, 66, 1], [86, 66, 0], [4, 84, 0], [88, 84, 1]].forEach(([rx, ry, glow], i) => {
+      RUNES[i % RUNES.length].split('/').forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'k') px(glow ? '#5fe3ff' : '#3f424a', rx + xx, ry + yy); }));
+      if (glow) lights.push({x: rx + 1, y: ry + 1, r: 14, i: .8, c: [95, 227, 255], f: 0});
     });
   }
-  /* Grimoire : ombre, couverture en cuir, coins dorés, pages, pli central, ruban */
-  px('rgba(0,0,0,.35)', bx + 1, by + 2, bw, bh);
-  px('#5a2d0c', bx - 1, by - 1, bw + 2, bh + 2);
-  px('#f3e3bf', bx + 1, by + 1, bw - 2, bh - 3);
-  const mid = bx + (bw >> 1);
-  px('#d9c49a', mid - 1, by + 1, 2, bh - 3); px('#e8d6ac', mid - 2, by + 1, 1, bh - 3); px('#e8d6ac', mid + 1, by + 1, 1, bh - 3);
-  px('#cdb88c', bx + 1, by + bh - 3, bw - 2, 1);
-  [[bx - 1, by - 1], [bx + bw - 2, by - 1], [bx - 1, by + bh - 1], [bx + bw - 2, by + bh - 1]].forEach(([X, Y]) => px('#e0b040', X, Y, 2, 2));
-  px('#b83a2e', mid - 1, by + bh, 2, 4); px('#b83a2e', mid - 2, by + bh + 4, 1, 1); px('#b83a2e', mid + 1, by + bh + 4, 1, 1);
-  /* Accessoires posés au-dessus du grimoire */
-  PROPS.forEach(([k, f]) => {
-    const sp = sprite(k), X = Math.round(f * (W - sp.w)), Y = by - 2 - sp.h;
-    x.drawImage(sp.cv, X, Y);
-    if (k === 'candle') lights.push({x: X + 3, y: Y + 1, r: 42, i: 1.25, c: [255, 170, 80]});
+  /* 5. Bord épais de la table + tissu qui retombe avec franges */
+  px(stone ? '#8a8e98' : '#a06738', 0, G.frontY, W);
+  px(stone ? '#4a4d55' : '#5e3719', 0, G.frontY + 1, W, G.faceH - 1);
+  for (let X = 5; X < W; X += 11) px(stone ? '#3f424a' : '#4a2a14', X, G.frontY + 1, 1, G.faceH - 1);
+  px('#150f1f', 0, G.frontY + G.faceH, W, H - G.frontY - G.faceH);
+  const c0 = Math.round(W * .36), c1 = Math.round(W * .64);
+  px('#35305e', c0, G.frontY, c1 - c0, G.faceH + 2); px('#3b3566', c0 + 3, G.frontY, c1 - c0 - 6, G.faceH + 2);
+  px('#d08a3a', c0 + 1, G.frontY, 1, G.faceH + 2); px('#d08a3a', c1 - 2, G.frontY, 1, G.faceH + 2);
+  for (let X = c0; X < c1; X += 2) px('#a86a2a', X, G.frontY + G.faceH + 2, 1, 2);
+  /* 6. Coin de jeu de chaque pote : feuille de perso, dés */
+  G.busts.forEach((cx, i) => {
+    px('#cdb88c', cx - 9, 49, 9, 6); px('#e8dcc0', cx - 9, 48, 9, 6);
+    for (let l = 0; l < 3; l++) px('#9a8a6a', cx - 8, 50 + l * 1.5 | 0, 6, 1);
+    px('#f4f1ea', cx + 2, 50, 2, 2); px('#d64545', cx + 5, 51, 2, 2);
   });
-  /* Passe d'éclairage */
+  /* 7. Grimoire ouvert */
+  const B = G.book, mid = B.x + (B.w >> 1);
+  px('rgba(0,0,0,.4)', B.x + 1, B.y + 2, B.w, B.h);
+  px('#5a2d0c', B.x - 1, B.y - 1, B.w + 2, B.h + 2);
+  px('#f3e3bf', B.x + 1, B.y + 1, B.w - 2, B.h - 4);
+  px('#e3d2a8', B.x + 1, B.y + B.h - 3, B.w - 2, 1); px('#d6c295', B.x + 1, B.y + B.h - 2, B.w - 2, 1);
+  px('#d9c49a', mid - 1, B.y + 1, 2, B.h - 2); px('#e8d6ac', mid - 2, B.y + 1, 1, B.h - 4); px('#e8d6ac', mid + 1, B.y + 1, 1, B.h - 4);
+  [[B.x - 1, B.y - 1], [B.x + B.w - 2, B.y - 1], [B.x - 1, B.y + B.h - 1], [B.x + B.w - 2, B.y + B.h - 1]].forEach(([X, Y]) => px('#e0b040', X, Y, 2, 2));
+  px('#b83a2e', mid - 1, B.y + B.h + 1, 2, 5); px('#b83a2e', mid - 2, B.y + B.h + 6, 1, 1); px('#b83a2e', mid + 1, B.y + B.h + 6, 1, 1);
+  /* 8. Accessoires */
+  const put = (k, X, bottom) => { const sp = sprite(k); spr(k, X, bottom - sp.h); return bottom - sp.h; };
+  let cy = put('candle', 2, 75); lights.push({x: 5, y: cy + 1, r: 34, i: 1.2, c: [255, 170, 80], f: 1});
+  put('bottle', 4, 88); put('skull', 29, 55); put('mug', 61, 55); put('potionB', 87, 72);
+  cy = put('candle', 87, 88); lights.push({x: 90, y: cy + 1, r: 34, i: 1.2, c: [255, 170, 80], f: 1});
+  put('quill', 80, 60);
+  /* 9. Éclairage pixel par pixel */
   const img = x.getImageData(0, 0, W, H), d = img.data;
   for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
     const o = (y * W + X) * 4; if (!d[o + 3]) continue;
-    const inBook = X >= bx && X < bx + bw && y >= by && y < by + bh;
+    if (outRects.some(([rx, ry, rw, rh]) => X >= rx && X < rx + rw && y >= ry && y < ry + rh && y < G.tableY)) {
+      const g = (d[o] + d[o + 1] + d[o + 2]) / 3 * .7; d[o] = d[o + 1] = d[o + 2] = g;
+    }
+    const inBook = X >= B.x && X < B.x + B.w && y >= B.y && y < B.y + B.h;
     let L = 0, lr = 0, lg = 0, lb = 0;
     for (const l of lights) {
-      const dist = Math.hypot(X - l.x, y - l.y), f = Math.max(0, 1 - dist / l.r), v = f * f * l.i * (l.c[0] === 255 ? FLICK : 1);
+      const f = Math.max(0, 1 - Math.hypot(X - l.x, y - l.y) / l.r), v = f * f * l.i * (l.f ? FLICK : 1);
       L += v; lr += v * l.c[0]; lg += v * l.c[1]; lb += v * l.c[2];
     }
     L += BAYER[(y & 3) * 4 + (X & 3)] * .12;
-    const amb = inBook ? .84 : .48, k = inBook ? Math.min(1.08, amb + Math.max(0, L) * .3) : Math.min(1.35, amb + Math.max(0, L) * .8), t = L > 0 ? (inBook ? .05 : .16) : 0;
+    const amb = inBook ? .84 : .5, k = inBook ? Math.min(1.08, amb + Math.max(0, L) * .3) : Math.min(1.4, amb + Math.max(0, L) * .85), t = L > 0 ? (inBook ? .05 : .17) : 0;
     d[o] = Math.min(255, d[o] * k + lr * t); d[o + 1] = Math.min(255, d[o + 1] * k + lg * t); d[o + 2] = Math.min(255, d[o + 2] * k + lb * t);
     for (let c = 0; c < 3; c++) d[o + c] = Math.round(d[o + c] / 6) * 6;
   }
   x.putImageData(img, 0, 0);
 }
 /* Les bougies vacillent : on redessine la table doucement */
-if (!reduceMotion) setInterval(() => { if (S && !S.done && !document.hidden && $('tablecv')) { FLICK = .85 + Math.random() * .3; drawTable(); } }, 220);
+if (!reduceMotion) setInterval(() => { if (S && !S.done && !document.hidden && !$('game').classList.contains('hide')) { FLICK = .85 + Math.random() * .3; drawTable(); } }, 220);
 
 /* Animation d'écriture du grimoire à chaque nouvelle scène */
 let TYPE = {idx: -1, timer: null};
@@ -733,41 +793,45 @@ function layoutHand() {
 function render() {
   /* Temps de scène : les dernières cases restantes (celles qui partent en premier) passent en orange */
   const scLeft = S.overrun ? ideal() - S.scene.spent : null, scOn = S.overrun ? Math.max(0, Math.min(scLeft, S.time)) : 0;
-  $('time').innerHTML = `⏳ ${Math.max(0, S.time)}${S.overrun ? ` <span class="scl ${scLeft < 0 ? 'over' : ''}">· scène ${scLeft < 0 ? '+' + (-scLeft) : scLeft}</span>` : ''}`;
+  $('time').innerHTML = `${sprImg('hourglass', 3, 'hg')} ${Math.max(0, S.time)}${S.overrun ? ` <span class="scl ${scLeft < 0 ? 'over' : ''}">· scène ${scLeft < 0 ? '+' + (-scLeft) : scLeft}</span>` : ''}`;
   $('hour').innerHTML = Array.from({length: S.maxTime}, (_, i) => `<i class="${i >= S.time ? 'off' : i >= S.time - scOn ? 'sc' : ''}"></i>`).join('');
   const d = S.deltas || {};
-  $('potes').innerHTML = POTES.map(p => {
-    const v = S.fun[p.id], b = S.bub[p.id], cls = v >= 8 ? 'hi' : v <= 2 ? 'lo' : 'on', dv = d[p.id];
-    return `<div class="pote ${S.out[p.id] ? 'out' : ''}" data-drop="${p.id}" data-p="${p.id}">
+  /* Chaque pote = une zone posée sur son buste (dessiné dans la scène) : bulle + plaque (nom, jauge) au-dessus de la tête */
+  $('potes').innerHTML = POTES.map((p, i) => {
+    const v = S.fun[p.id], b = S.bub[p.id], cls = v >= 8 ? 'hi' : v <= 2 ? 'lo' : 'on', dv = d[p.id], cx = STAGE.busts[i];
+    return `<div class="pz ${S.out[p.id] ? 'out' : ''}" data-drop="${p.id}" data-p="${p.id}" style="left:${(cx - 15) / STAGE.W * 100}%;width:${30 / STAGE.W * 100}%;height:${(STAGE.bustY + 26) / STAGE.H * 100}%">
+      <div class="pstack">
+        ${b ? `<div class="bubble live">« ${b.txt} »<span class="bl">${S.hide ? `<span class="need">${TAGS[b.t]}</span>` : ''}<span class="pat">⏳ ${CFG.patience - b.age}</span></span></div>` : ''}
+        <div class="plate"><span class="name">${p.name}</span> <span class="val">${S.out[p.id] ? 'a décroché' : v + '/10'}</span>
+          <div class="gauge">${Array.from({length: 10}, (_, k) => `<i class="${k < v ? cls : ''}"></i>`).join('')}</div></div>
+      </div>
       ${dv ? `<span class="delta ${dv > 0 ? 'p' : 'm'}">${sign(dv)}</span>` : ''}
-      <div class="bubble ${b ? 'live' : 'empty'}">${b ? `💬 « ${b.txt} »${S.hide ? `<span class="need">${TAGS[b.t]}</span>` : ''}<span class="pat">patience : ${CFG.patience - b.age}</span>` : '…'}</div>
-      ${sprImg(p.id, 5, 'spr')}
-      <div class="name">${p.name}</div>
       ${S.hint === p.id ? `<div class="tip"><b>${p.name}</b> : ${p.hint}${S.cheat ? `<br>${ORDER.map(k => TAGS[k] + p.g[k]).join(' ')}` : ''}</div>` : ''}
-      <div class="gauge">${Array.from({length: 10}, (_, i) => `<i class="${i < v ? cls : ''}"></i>`).join('')}</div>
-      <div class="val">${S.out[p.id] ? 'a décroché' : v + ' / 10'}</div></div>`;
+    </div>`;
   }).join('');
   const sc = S.scene;
-  $('scene').innerHTML = `<canvas id="tablecv" class="px-img"></canvas><div class="book">
-    <div class="page"><b class="bstep">${sc.step}</b><span class="steps">${SCENES.map((_, i) => `<i class="${i <= S.sceneIdx ? 'on' : ''}"></i>`).join('')}</span><q class="bq">« ${sc.q} »</q></div>
-    <div class="page"><div class="slots">${sc.els.map(el => {
+  const BK = STAGE.book, TZ = STAGE.tableY;
+  $('scene').innerHTML = `<div class="book" style="left:${BK.x / STAGE.W * 100}%;width:${BK.w / STAGE.W * 100}%;top:${(BK.y - TZ) / (STAGE.H - TZ) * 100}%;height:${BK.h / (STAGE.H - TZ) * 100}%">
+    <div class="page"><b class="bstep">${sc.step}</b><span class="steps">${SCENES.map((_, i) => `<i class="${i <= S.sceneIdx ? 'on' : ''}"></i>`).join('')}</span>
+      <div class="slots">${sc.els.map(el => {
       if (el.s !== undefined) return slotHtml(el.s);
       const g = sc.groups[el.g];
       if (g.chosen !== null) return g.opts[g.chosen].map(slotHtml).join('');
       return `<span class="grp">${g.opts.map(o => o.map(slotHtml).join('')).join('<span class="ou">ou</span>')}</span>`;
-    }).join('')}</div></div></div>`;
+    }).join('')}</div></div>
+    <div class="page"><q class="bq">${sc.q}</q></div></div>`;
   drawTable(); animateScene();
   $('hand').innerHTML = S.done ? '' : S.hand.map(ci => `<div class="card ${S.fresh.includes(ci) ? 'new' : ''}" data-c="${ci}"><b>${CARDS[ci].n}</b>${S.hide ? '' : `<span class="tg">${tagsTxt(CARDS[ci].t)}</span>`}</div>`).join('')
     || '<p class="small" style="text-align:center;padding-top:40px">Plus de cartes en main.</p>';
   layoutHand();
-  $('cardsLeft').textContent = S.done ? '' : `Balaie la main pour lire, fais monter une carte vers la table ou un pote qui parle · ${S.hand.length} en main · ${S.deck.length} dans le deck`;
+  $('cardsLeft').textContent = S.done ? '' : `Balaie pour lire, monte une carte pour jouer · ${S.hand.length} en main · ${S.deck.length} au deck`;
   $('next').disabled = S.done;
   $('next').textContent = S.sceneIdx === SCENES.length - 1 ? 'Terminer la séance' : 'Scène suivante';
   $('draw').classList.toggle('hide', !S.paid || S.done);
   $('draw').textContent = `Piocher ${CFG.paidDrawCount} (−${CFG.paidDrawCost} ⏳)`;
   $('draw').disabled = !S.deck.length;
   $('emBtn').classList.toggle('hide', S.em === 'none' || S.done);
-  $('emBtn').textContent = S.em === 'time' ? `📝 Fouiller mes notes : ${CFG.emergencyTime.cards} carte (−${CFG.emergencyTime.cost} ⏳)` : `📝 Fouiller mes notes : ${CFG.emergencyFun.cards} cartes (${sign(CFG.emergencyFun.cost)} à tous)`;
+  $('emBtn').textContent = S.em === 'time' ? `📝 Notes : +${CFG.emergencyTime.cards} (−${CFG.emergencyTime.cost} ⏳)` : `📝 Notes : +${CFG.emergencyFun.cards} (${sign(CFG.emergencyFun.cost)} à tous)`;
   $('emBtn').disabled = !S.deck.length;
   renderAction(); renderJournal();
 }
@@ -869,7 +933,7 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('md').textContent); $('copyMsg').textContent = 'Fiche copiée !'; }
   catch { $('copyMsg').textContent = 'Copie bloquée : sélectionne le texte de la fiche à la main.'; }
 };
-$('again').onclick = () => { $('end').classList.add('hide'); $('game').classList.add('hide'); $('prep').classList.remove('hide'); $('copyMsg').textContent = ''; renderPrep(); window.scrollTo(0, 0); };
+$('again').onclick = () => { document.body.classList.remove('ingame'); $('end').classList.add('hide'); $('game').classList.add('hide'); $('prep').classList.remove('hide'); $('copyMsg').textContent = ''; renderPrep(); window.scrollTo(0, 0); };
 
 renderPrep();
 }
